@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Fraunces, Archivo, IBM_Plex_Mono } from 'next/font/google';
+import { Fraunces, Be_Vietnam_Pro, IBM_Plex_Mono } from 'next/font/google';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/site';
 import { profile } from '@/content/cv';
@@ -15,24 +15,25 @@ import { ChatDock } from '@/components/chat/chat-dock';
 import { ChatFab } from '@/components/chat/chat-fab';
 import { getProjects } from '@/lib/content';
 import { JsonLd } from '@/components/json-ld';
+import { CrawlingPets } from '@/components/motion/crawling-pets';
 import '../globals.css';
 
 const display = Fraunces({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin', 'latin-ext', 'vietnamese'],
   variable: '--font-fraunces',
   axes: ['SOFT', 'WONK', 'opsz'],
   display: 'swap',
 });
 
-const sans = Archivo({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-archivo',
-  axes: ['wdth'],
+const sans = Be_Vietnam_Pro({
+  subsets: ['latin', 'latin-ext', 'vietnamese'],
+  variable: '--font-be-vietnam-pro',
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
 });
 
 const mono = IBM_Plex_Mono({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin', 'latin-ext', 'vietnamese'],
   variable: '--font-plex-mono',
   weight: ['400', '500', '600'],
   display: 'swap',
@@ -73,11 +74,11 @@ export async function generateMetadata({
     description: summary,
     alternates: {
       canonical: `/${locale}`,
-      languages: { en: '/en', vi: '/vi', 'x-default': '/en' },
+      languages: { en: '/en', vi: '/vi', fr: '/fr', 'x-default': '/en' },
     },
     openGraph: {
       type: 'website',
-      locale: locale === 'vi' ? 'vi_VN' : 'en_US',
+      locale: locale === 'vi' ? 'vi_VN' : locale === 'fr' ? 'fr_FR' : 'en_US',
       url: `/${locale}`,
       siteName: profile.name,
       title: `${profile.name} — ${profile.headline[l]}`,
@@ -126,6 +127,7 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider>
           <SmoothScroll />
+          <CrawlingPets />
           <a
             href="#main"
             className="focus:bg-ink focus:text-paper sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-4 focus:py-2"

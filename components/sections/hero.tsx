@@ -48,15 +48,7 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
  * a layout effect, before paint. Under prefers-reduced-motion nothing runs at
  * all.
  */
-export function Hero({
-  highlights,
-  headline,
-  bio,
-}: {
-  highlights: readonly { value: string; label: string }[];
-  headline: string;
-  bio: string;
-}) {
+export function Hero({ headline, bio }: { headline: string; bio: string }) {
   const t = useTranslations('hero');
   const split = bio.indexOf('. ') + 1;
   const lede = bio.slice(0, split);
@@ -130,13 +122,13 @@ export function Hero({
         {/* items-start so the portrait's top edge lines up with the top of the
             name, rather than floating below it. */}
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-14">
-          <div>
-            <h1 className="font-display text-display text-ink leading-[0.92]">
+          <div className="min-w-0">
+            <h1 className="font-display text-ink overflow-hidden text-[clamp(1.75rem,5.6vw,4.75rem)] leading-[0.95] whitespace-nowrap">
               {/* The accessible name is the real spelling; spans are visual only. */}
               <span className="sr-only">{NAME}</span>
-              <span aria-hidden className="flex flex-wrap gap-x-[0.28em]">
+              <span aria-hidden className="inline-flex gap-x-[0.28em] whitespace-nowrap">
                 {WORDS.map((word, wordIndex) => (
-                  <span key={wordIndex} className="whitespace-nowrap">
+                  <span key={wordIndex} className="inline-flex whitespace-nowrap">
                     {word.map(({ char, index }) => {
                       const show =
                         !TARGET_SET.has(index) || restored.has(index)
@@ -193,20 +185,6 @@ export function Hero({
             />
           </figure>
         </div>
-      </div>
-
-      <div className="rail-grid mt-[var(--space-block)]">
-        <div aria-hidden className="hidden md:block" />
-        <dl className="border-rule grid grid-cols-2 gap-x-8 gap-y-8 border-t pt-7 sm:grid-cols-4">
-          {highlights.map((item) => (
-            <div key={item.value}>
-              <dt className="text-ink font-mono text-2xl tabular-nums sm:text-[2rem]">
-                {item.value}
-              </dt>
-              <dd className="label mt-2 !tracking-normal !normal-case">{item.label}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

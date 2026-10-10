@@ -3,10 +3,11 @@ import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { MDXContent } from '@/components/mdx';
 import { getPost, allWriting } from '@/lib/content';
-import type { AppLocale } from '@/i18n/routing';
+import { routing, type AppLocale } from '@/i18n/routing';
 
 export function generateStaticParams() {
-  return allWriting.map((p) => ({ locale: p.locale, slug: p.slug }));
+  const slugs = [...new Set(allWriting.map((p) => p.slug))];
+  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
 export async function generateMetadata({
@@ -17,7 +18,18 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const post = getPost(locale as AppLocale, slug);
   if (!post) return {};
-  return { title: post.title, description: post.summary };
+  return {
+    title: post.title,
+    description: post.summary,
+    alternates: {
+      canonical: `/${locale}/writing/${slug}`,
+      languages: {
+        en: `/en/writing/${slug}`,
+        vi: `/vi/writing/${slug}`,
+        fr: `/fr/writing/${slug}`,
+      },
+    },
+  };
 }
 
 export default async function PostPage({

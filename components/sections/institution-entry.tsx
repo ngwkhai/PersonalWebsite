@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import type { Institution } from '@/content/cv';
 import type { AppLocale } from '@/i18n/routing';
-import { formatMonth } from '@/lib/utils';
+import { formatMonth, PRESENT } from '@/lib/utils';
 
 /**
  * Not every organisation has a logo in the repository, and using one lifted
@@ -35,7 +35,7 @@ function Mark({ item }: { item: Institution }) {
 /** One institution — used by both Education and Experience. */
 export function InstitutionEntry({ item, locale }: { item: Institution; locale: AppLocale }) {
   const from = formatMonth(item.start, locale);
-  const to = item.end ? formatMonth(item.end, locale) : locale === 'vi' ? 'Nay' : 'Present';
+  const to = item.end ? formatMonth(item.end, locale) : PRESENT[locale];
 
   return (
     <li className="border-rule grid gap-4 border-t py-6 sm:grid-cols-[var(--rail)_1fr] sm:gap-10">

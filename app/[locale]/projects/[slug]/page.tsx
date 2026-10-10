@@ -28,7 +28,11 @@ export async function generateMetadata({
     description: project.summary,
     alternates: {
       canonical: `/${locale}/projects/${slug}`,
-      languages: { en: `/en/projects/${slug}`, vi: `/vi/projects/${slug}` },
+      languages: {
+        en: `/en/projects/${slug}`,
+        vi: `/vi/projects/${slug}`,
+        fr: `/fr/projects/${slug}`,
+      },
     },
     openGraph: {
       type: 'article',

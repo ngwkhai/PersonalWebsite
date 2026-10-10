@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import type { AppLocale } from '@/i18n/routing';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -28,3 +29,10 @@ export function formatMonth(iso: string, locale: string): string {
   const date = new Date(Number(year), Number(month) - 1, 1);
   return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(date);
 }
+
+/** The end of a period that has not ended yet. */
+export const PRESENT: Record<AppLocale, string> = {
+  en: 'Present',
+  vi: 'Nay',
+  fr: 'Aujourd’hui',
+};

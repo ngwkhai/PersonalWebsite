@@ -17,7 +17,7 @@
 @theme {
   /* next/font emits the --font-* names; these alias them to semantic roles. */
   --font-display: var(--font-fraunces), 'Iowan Old Style', Georgia, serif;
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, 'SF Mono', monospace;
 
   /* Viridis ramp, kept raw for data visualisation. */
@@ -548,10 +548,6 @@
   .chat-composer {
     padding-block-end: calc(0.625rem + env(safe-area-inset-bottom));
   }
-  /* The keyboard is up: every line of the sheet belongs to the thread. */
-  :root[data-chat-sheet='peek'] .chat-disclaimer {
-    display: none;
-  }
 }
 
 /*
@@ -673,10 +669,13 @@
   transform: none;
   pointer-events: auto;
 }
-:root[data-chat='open'] .chat-fab {
+:root[data-chat='open'] .chat-fab,
+:root[data-chat='open'] .crawling-pets {
   opacity: 0;
-  transform: translateY(0.75rem) scale(0.92);
   pointer-events: none;
+}
+:root[data-chat='open'] .chat-fab {
+  transform: translateY(0.75rem) scale(0.92);
 }
 
 /* The bubble says "chat"; the label says what it is about. Hover only, and

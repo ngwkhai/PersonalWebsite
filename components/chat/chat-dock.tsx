@@ -326,9 +326,6 @@ export function ChatDock({ projects }: { projects: readonly ChatProject[] }) {
         <header className="border-rule flex items-start gap-4 border-b px-5 py-4 max-md:pt-1 max-md:pb-3">
           <div className="min-w-0 flex-1">
             <h2 className="label !text-ink">{t('title')}</h2>
-            <p className="text-ink-3 mt-1.5 text-[0.8rem] leading-relaxed max-md:hidden">
-              {t('subtitle')}
-            </p>
           </div>
           {messages.length > 0 && (
             <button
@@ -508,9 +505,6 @@ export function ChatDock({ projects }: { projects: readonly ChatProject[] }) {
               )}
             </button>
           </div>
-          <p className="chat-disclaimer label mt-2 !tracking-normal !normal-case">
-            {t('disclaimer')}
-          </p>
         </div>
       </aside>
     </>

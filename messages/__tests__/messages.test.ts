@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import en from '../en.json';
 import vi from '../vi.json';
+import fr from '../fr.json';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -24,15 +25,18 @@ function walk(dir: string): string[] {
 
 const enKeys = new Set(flatten(en as Tree));
 const viKeys = new Set(flatten(vi as Tree));
+const frKeys = new Set(flatten(fr as Tree));
 
 describe('message catalogues', () => {
-  it('define exactly the same keys in both locales', () => {
+  it('define exactly the same keys in all locales', () => {
     expect([...enKeys].filter((key) => !viKeys.has(key))).toEqual([]);
     expect([...viKeys].filter((key) => !enKeys.has(key))).toEqual([]);
+    expect([...enKeys].filter((key) => !frKeys.has(key))).toEqual([]);
+    expect([...frKeys].filter((key) => !enKeys.has(key))).toEqual([]);
   });
 
   it('has no empty strings', () => {
-    const empty = [...enKeys, ...viKeys].filter((key) => {
+    const empty = [...enKeys, ...viKeys, ...frKeys].filter((key) => {
       const read = (tree: Tree) =>
         key
           .split('.')
@@ -40,7 +44,7 @@ describe('message catalogues', () => {
             (node, part) => (typeof node === 'object' ? node[part] : undefined),
             tree,
           );
-      return read(en as Tree) === '' || read(vi as Tree) === '';
+      return read(en as Tree) === '' || read(vi as Tree) === '' || read(fr as Tree) === '';
     });
     expect(empty).toEqual([]);
   });

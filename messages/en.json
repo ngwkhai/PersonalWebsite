@@ -13,7 +13,10 @@
     "education": "Education",
     "achievements": "Achievements",
     "experience": "Experience",
-    "resume": "Resume"
+    "resume": "Resume",
+    "mainSections": "Main",
+    "moreSections": "Explore More",
+    "preferences": "Language / Theme"
   },
   "hero": {
     "cta": "Read the projects",
@@ -29,7 +32,6 @@
     "contact": "Get in touch",
     "writing": "Writing",
     "usedIn": "Used in {count} projects",
-    "resumeLead": "The whole thing on one page, or as a PDF.",
     "resumeView": "Read the résumé",
     "resumeDownload": "Download PDF",
     "achievementsEmpty": "Nothing listed yet.",
@@ -61,7 +63,6 @@
   },
   "chat": {
     "title": "Ask about my work",
-    "subtitle": "An agent grounded in these case studies. It cites what it uses, and says so when it does not know.",
     "placeholder": "What did the Transformer beat, and by how much?",
     "send": "Send",
     "stop": "Stop",
@@ -80,7 +81,6 @@
       "three": "Show me the inference optimisation work",
       "four": "Would he fit a computer vision internship?"
     },
-    "disclaimer": "Answers come from this site's content. Verify anything that matters.",
     "close": "Close",
     "unconfigured": "The assistant is not switched on right now. Everything it would tell you is in the case studies.",
     "expand": "Expand",

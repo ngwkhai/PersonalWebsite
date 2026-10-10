@@ -13,7 +13,10 @@
     "education": "Học vấn",
     "achievements": "Thành tích",
     "experience": "Kinh nghiệm",
-    "resume": "Hồ sơ"
+    "resume": "Hồ sơ",
+    "mainSections": "Mục chính",
+    "moreSections": "Mục bổ sung",
+    "preferences": "Ngôn ngữ / Giao diện"
   },
   "hero": {
     "cta": "Xem dự án",
@@ -29,7 +32,6 @@
     "contact": "Liên hệ",
     "writing": "Bài viết",
     "usedIn": "Dùng trong {count} dự án",
-    "resumeLead": "Toàn bộ trên một trang, hoặc tải bản PDF.",
     "resumeView": "Xem hồ sơ",
     "resumeDownload": "Tải PDF",
     "achievementsEmpty": "Chưa có mục nào.",
@@ -61,7 +63,6 @@
   },
   "chat": {
     "title": "Hỏi về công việc của tôi",
-    "subtitle": "Một agent bám vào chính các case study này. Nó trích dẫn nguồn đã dùng, và nói thẳng khi không biết.",
     "placeholder": "Transformer vượt mô hình nào, và hơn bao nhiêu?",
     "send": "Gửi",
     "stop": "Dừng",
@@ -80,7 +81,6 @@
       "three": "Cho tôi xem phần tối ưu suy luận",
       "four": "Anh ấy có hợp vị trí thực tập thị giác máy tính không?"
     },
-    "disclaimer": "Câu trả lời lấy từ nội dung của chính trang này. Hãy kiểm chứng lại những gì quan trọng.",
     "close": "Đóng",
     "unconfigured": "Trợ lý hiện chưa được bật. Mọi thứ nó định nói đều đã nằm trong các case study.",
     "expand": "Mở rộng",

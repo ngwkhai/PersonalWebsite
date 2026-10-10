@@ -18,7 +18,7 @@ export const MAX_REQUIREMENTS = 12;
  * cannot lower the stakes of a requirement it turns out not to be able to meet.
  */
 export const jdRequirementsSchema = z.object({
-  language: z.enum(['en', 'vi']).describe('The language the posting is written in.'),
+  language: z.enum(['en', 'vi', 'fr']).describe('The language the posting is written in.'),
   role: z.string().max(120).describe('The job title, in the posting’s own words.'),
   requirements: z
     .array(
@@ -63,7 +63,9 @@ function matchShape(url: z.ZodType<string | null, string | null>) {
       .array(
         z.object({
           requirement: z.string().max(160).describe('Copied exactly from the requirement list.'),
-          kind: z.enum(KINDS).describe('Copied exactly from the requirement list. Do not change it.'),
+          kind: z
+            .enum(KINDS)
+            .describe('Copied exactly from the requirement list. Do not change it.'),
           level: z
             .enum(LEVELS)
             .describe(

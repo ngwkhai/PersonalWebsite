@@ -5,6 +5,7 @@ import { Command } from 'cmdk';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { useTheme } from './theme-toggle';
+import { LANGUAGES } from './language-toggle';
 import { PALETTE_OPEN, openChat } from '@/lib/ui-events';
 import { useScrollLock } from '@/lib/scroll-lock';
 import { stripDiacritics } from '@/lib/utils';
@@ -187,15 +188,16 @@ export function CommandPalette({ projects }: { projects: readonly ChatProject[] 
                   >
                     {ts('toggle')} — {ts('dark')}
                   </Command.Item>
-                  <Command.Item
-                    value="locale"
-                    onSelect={() =>
-                      run(() => router.replace('/', { locale: locale === 'en' ? 'vi' : 'en' }))
-                    }
-                    className="palette-item"
-                  >
-                    {locale === 'en' ? 'Tiếng Việt' : 'English'}
-                  </Command.Item>
+                  {LANGUAGES.filter((lang) => lang.locale !== locale).map((lang) => (
+                    <Command.Item
+                      key={lang.locale}
+                      value={`locale-${lang.locale}`}
+                      onSelect={() => run(() => router.replace('/', { locale: lang.locale }))}
+                      className="palette-item"
+                    >
+                      {lang.label}
+                    </Command.Item>
+                  ))}
                 </Command.Group>
               </>
             );

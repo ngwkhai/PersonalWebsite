@@ -1,5 +1,6 @@
 import { generateObject } from 'ai';
 import { openai, MODELS, estimateCost } from './models';
+import type { AppLocale } from '@/i18n/routing';
 import { jdRequirementsSchema, MAX_REQUIREMENTS, type JdRequirements } from './schemas';
 
 /**
@@ -25,7 +26,7 @@ import { jdRequirementsSchema, MAX_REQUIREMENTS, type JdRequirements } from './s
  */
 export async function extractRequirements(
   jd: string,
-  locale: 'en' | 'vi',
+  locale: AppLocale,
 ): Promise<{ requirements: JdRequirements; cost: number } | null> {
   try {
     const { object, usage } = await generateObject({

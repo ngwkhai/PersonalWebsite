@@ -21,7 +21,7 @@ export async function ResumeTeaser() {
 
   return (
     <Section id="resume" band>
-      <SectionHeader id="resume" label={t('resume')} lead={ts('resumeLead')} />
+      <SectionHeader id="resume" label={t('resume')} />
 
       <SectionBody>
         <div>

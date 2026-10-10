@@ -44,7 +44,7 @@ export function buildTools(locale: AppLocale) {
       execute: async ({ slug }) => {
         const project = getProject(locale, slug);
         return project
-          ? { shown: true, title: project.title, url: project.permalink }
+          ? { shown: true, title: project.title, url: `/${locale}/projects/${project.slug}` }
           : { shown: false };
       },
     }),

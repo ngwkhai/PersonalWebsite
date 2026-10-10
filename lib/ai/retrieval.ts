@@ -2,7 +2,8 @@ import { embedMany, cosineSimilarity } from 'ai';
 import { openai } from './models';
 import { tokenize } from './tokenize';
 import index from './knowledge.json';
-import type { Chunk, KnowledgeIndex, Retrieved } from './types';
+import type { AppLocale } from '@/i18n/routing';
+import type { Chunk, CorpusLocale, KnowledgeIndex, Retrieved } from './types';
 
 const knowledge = index as unknown as KnowledgeIndex;
 
@@ -82,10 +83,33 @@ const MIN_COVERAGE: Record<RetrievalMode, number> = { query: 0.4, document: 0.25
 const PER_QUERY = 3;
 
 export interface RetrieveOptions {
-  locale: 'en' | 'vi';
+  locale: AppLocale;
   limit?: number;
   /** Defaults to 'query', which is the stricter of the two. */
   mode?: RetrievalMode;
+}
+
+/**
+ * French has an interface but no case studies of its own, so it searches the
+ * English corpus and the agent answers in French from English passages.
+ */
+function corpusFor(locale: AppLocale): CorpusLocale {
+  return locale === 'vi' ? 'vi' : 'en';
+}
+
+/**
+ * Points a borrowed corpus's citations at the visitor's own locale, so that
+ * following a source from /fr does not switch the site to English. The pages
+ * exist there: a case study without a translation renders the English one.
+ */
+function relink(hits: Retrieved[], locale: AppLocale): Retrieved[] {
+  const corpus = corpusFor(locale);
+  if (corpus === locale) return hits;
+  const prefix = new RegExp(`^/${corpus}(?=/|$)`);
+  return hits.map((hit) => ({
+    ...hit,
+    chunk: { ...hit.chunk, url: hit.chunk.url.replace(prefix, `/${locale}`) },
+  }));
 }
 
 function coverageOf(query: string, mode: RetrievalMode) {
@@ -190,7 +214,8 @@ export async function retrieveMany(
   const unique = [...new Set(queries.map((query) => query.trim()).filter(Boolean))];
   if (unique.length === 0) return [];
 
-  const candidates = knowledge.chunks.filter((chunk) => chunk.locale === locale);
+  const corpus = corpusFor(locale);
+  const candidates = knowledge.chunks.filter((chunk) => chunk.locale === corpus);
 
   const [lexical, semantic] = await Promise.all([
     Promise.resolve(unique.map((query) => bm25(query, candidates, mode))),
@@ -204,7 +229,8 @@ export async function retrieveMany(
     ranking.slice(0, 20).forEach((hit, rank) => {
       const existing = fused.get(hit.chunk.id);
       const contribution = 1 / (RRF_K + rank + 1);
-      if (existing) fused.set(hit.chunk.id, { chunk: hit.chunk, score: existing.score + contribution });
+      if (existing)
+        fused.set(hit.chunk.id, { chunk: hit.chunk, score: existing.score + contribution });
       else fused.set(hit.chunk.id, { chunk: hit.chunk, score: contribution });
     });
   }
@@ -212,7 +238,7 @@ export async function retrieveMany(
   // One query has nothing to round-robin between, and taking the fused order
   // directly keeps this path identical to what the chat agent has always done.
   if (unique.length === 1) {
-    return [...fused.values()].sort(byScore).slice(0, limit);
+    return relink([...fused.values()].sort(byScore).slice(0, limit), locale);
   }
 
   const picked = new Map<string, Retrieved>();
@@ -229,7 +255,7 @@ export async function retrieveMany(
     picked.set(entry.chunk.id, entry);
   }
 
-  return [...picked.values()].sort(byScore);
+  return relink([...picked.values()].sort(byScore), locale);
 }
 
 /** The single-query case, which is what the chat agent's tool calls. */

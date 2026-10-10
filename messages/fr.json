@@ -1,0 +1,150 @@
+{
+  "nav": {
+    "projects": "Projets",
+    "writing": "Articles",
+    "about": "À propos",
+    "ask": "Assistant",
+    "contact": "Contact",
+    "skipToContent": "Aller au contenu",
+    "menu": "Menu",
+    "close": "Fermer",
+    "match": "Comparer",
+    "skills": "Compétences",
+    "education": "Formation",
+    "achievements": "Distinctions",
+    "experience": "Expérience",
+    "resume": "CV",
+    "mainSections": "Sections principales",
+    "moreSections": "Autres rubriques",
+    "preferences": "Langue / Thème"
+  },
+  "hero": {
+    "cta": "Voir les projets",
+    "ctaAsk": "Interroger l’assistant"
+  },
+  "sections": {
+    "projects": "Projets sélectionnés",
+    "about": "À propos",
+    "education": "Formation",
+    "experience": "Expérience",
+    "leadership": "Engagements",
+    "skills": "Compétences",
+    "contact": "Me contacter",
+    "writing": "Articles",
+    "usedIn": "Utilisé dans {count} projets",
+    "resumeView": "Consulter le CV",
+    "resumeDownload": "Télécharger le PDF",
+    "achievementsEmpty": "Aucune distinction répertoriée.",
+    "viewAll": "Tout voir",
+    "research": "Recherche",
+    "work": "Professionnel",
+    "liveProjects": "Applications en ligne",
+    "researchProjects": "Recherche & Ingénierie"
+  },
+  "project": {
+    "role": "Rôle",
+    "stack": "Technologies",
+    "year": "Année",
+    "repo": "Code source",
+    "demo": "Démo",
+    "paper": "Rapport",
+    "backToProjects": "Tous les projets",
+    "next": "Projet suivant",
+    "readingTime": "{minutes} min de lecture",
+    "explainAs": "Expliquer pour",
+    "audienceRecruiter": "un recruteur",
+    "audienceEngineer": "un ingénieur",
+    "audienceResearcher": "un chercheur",
+    "explainRunning": "Rédaction du résumé...",
+    "explainReset": "Version originale",
+    "inBrief": "En bref",
+    "tryLive": "Essayer en ligne",
+    "openDemo": "Ouvrir la démo"
+  },
+  "chat": {
+    "title": "Assistant IA",
+    "placeholder": "Quels sont les résultats du modèle Transformer ?",
+    "send": "Envoyer",
+    "stop": "Arrêter",
+    "clear": "Effacer la conversation",
+    "open": "Poser une question",
+    "sources": "Sources",
+    "thinking": "En cours de traitement",
+    "searching": "Recherche dans les études de cas",
+    "navigating": "Ouverture",
+    "rateLimited": "Limite de messages atteinte. Elle sera réinitialisée sous peu.",
+    "budgetExhausted": "L’assistant n’est plus disponible aujourd’hui. Consultez directement les études de cas.",
+    "error": "Une erreur est survenue lors de l’envoi. Veuillez réessayer.",
+    "suggestions": {
+      "one": "Quel est le résultat le plus marquant ici ?",
+      "two": "Comment traitez-vous les données déséquilibrées ?",
+      "three": "Montrez-moi les optimisations d’inférence",
+      "four": "Ce profil convient-il pour un stage en vision ?"
+    },
+    "close": "Fermer",
+    "unconfigured": "L’assistant n’est pas configuré actuellement.",
+    "expand": "Agrandir",
+    "collapse": "Réduire",
+    "placeholderShort": "Poser une question sur ces travaux…"
+  },
+  "match": {
+    "title": "Analyse d’offre d’emploi",
+    "lead": "Collez une fiche de poste pour évaluer l’adéquation du profil avec preuves concrètes.",
+    "placeholder": "Collez l’offre d’emploi complète ici",
+    "submit": "Analyser l’adéquation",
+    "analysing": "Lecture de l’offre en cours",
+    "score": "Adéquation",
+    "matched": "Compétences validées",
+    "gaps": "Non spécifié",
+    "must": "requis",
+    "nice": "souhaitable",
+    "talkingPoints": "Points à valoriser",
+    "copy": "Copier en Markdown",
+    "copied": "Copié",
+    "empty": "Aucune analyse effectuée pour l’instant.",
+    "tooShort": "Texte trop court. Veuillez coller l’offre complète."
+  },
+  "contact": {
+    "name": "Votre nom",
+    "email": "Votre adresse e-mail",
+    "message": "Message",
+    "send": "Envoyer le message",
+    "sending": "Envoi en cours",
+    "sent": "Message envoyé. Je vous répondrai au plus vite.",
+    "error": "Échec de l’envoi. Veuillez réessayer ou me contacter sur GitHub.",
+    "invalidEmail": "Adresse e-mail non valide.",
+    "tooShort": "Veuillez fournir un peu plus de détails."
+  },
+  "theme": {
+    "toggle": "Changer de thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "language": {
+    "toggle": "Changer de langue"
+  },
+  "palette": {
+    "open": "Recherche",
+    "placeholder": "Rechercher des projets, articles ou poser une question",
+    "empty": "Aucun résultat trouvé.",
+    "groupPages": "Pages",
+    "groupProjects": "Projets",
+    "groupActions": "Actions",
+    "askAbout": "Demander à l’agent à propos de « {query} »",
+    "downloadCV": "Télécharger le CV"
+  },
+  "footer": {
+    "rights": "Tous droits réservés.",
+    "colophon": "Colophon",
+    "builtWith": "Conçu avec"
+  },
+  "error": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundBody": "Le lien demandé n’existe pas sur ce site.",
+    "back": "Retour à l’accueil",
+    "genericTitle": "Une erreur est survenue",
+    "genericBody": "Impossible d’afficher cette page. Un rechargement résout généralement le problème.",
+    "retry": "Recharger"
+  }
+}

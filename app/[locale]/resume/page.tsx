@@ -14,7 +14,7 @@ import {
 import { achievementsByDate } from '@/content/achievements';
 import { getProjects } from '@/lib/content';
 import { routing, type AppLocale } from '@/i18n/routing';
-import { formatMonth } from '@/lib/utils';
+import { formatMonth, PRESENT } from '@/lib/utils';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -45,7 +45,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 }
 
 function Role({ item, locale }: { item: Institution; locale: AppLocale }) {
-  const to = item.end ? formatMonth(item.end, locale) : locale === 'vi' ? 'Nay' : 'Present';
+  const to = item.end ? formatMonth(item.end, locale) : PRESENT[locale];
   return (
     <div className="mb-6 last:mb-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">

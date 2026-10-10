@@ -35,6 +35,7 @@ export const achievements: readonly Achievement[] = [
     title: {
       en: 'Third Prize, Student Scientific Research Award — Artificial Intelligence',
       vi: 'Giải Ba, Giải thưởng Nghiên cứu khoa học sinh viên — Trí tuệ Nhân tạo',
+      fr: 'Troisième Prix, Prix de recherche scientifique étudiante — Intelligence Artificielle',
     },
     issuer: 'VNU University of Engineering and Technology',
     date: '2026',
@@ -45,6 +46,7 @@ export const achievements: readonly Achievement[] = [
     title: {
       en: 'Third Prize, Student Track — Humanitarian Logistics Hackathon',
       vi: 'Giải Ba, Bảng Sinh viên — Humanitarian Logistics Hackathon',
+      fr: 'Troisième Prix, Volet Étudiant — Hackathon Logistique Humanitaire',
     },
     issuer: 'Humanitarian Logistics Hackathon',
     date: '2026',
@@ -55,6 +57,7 @@ export const achievements: readonly Achievement[] = [
     title: {
       en: 'Academic Encouragement Scholarship',
       vi: 'Học bổng Khuyến khích học tập',
+      fr: 'Bourse d’encouragement aux études universitaires',
     },
     issuer: 'University of Engineering and Technology',
     date: '2024',
@@ -65,6 +68,7 @@ export const achievements: readonly Achievement[] = [
     title: {
       en: 'Second Prize, Provincial Excellent Student Contest in Physics',
       vi: 'Giải Nhì, Kỳ thi Học sinh giỏi cấp tỉnh môn Vật lý',
+      fr: 'Deuxième Prix, Concours provincial d’excellence scolaire en Physique',
     },
     issuer: 'Thai Nguyen Province',
     date: '2023',
@@ -75,6 +79,7 @@ export const achievements: readonly Achievement[] = [
     title: {
       en: 'Third Prize, Provincial Excellent Student Contest in Informatics',
       vi: 'Giải Ba, Kỳ thi Học sinh giỏi cấp tỉnh môn Tin học',
+      fr: 'Troisième Prix, Concours provincial d’excellence scolaire en Informatique',
     },
     issuer: 'Thai Nguyen Province',
     date: '2021',

@@ -9,7 +9,7 @@
  * If a fact is not here or in content/projects/*.mdx, the agent must not claim it.
  */
 
-export type Locale = 'en' | 'vi';
+export type Locale = 'en' | 'vi' | 'fr';
 
 /** Prose that differs per locale. Identifiers, metrics and names never do. */
 export type Localized = Readonly<Record<Locale, string>>;
@@ -48,8 +48,13 @@ export const profile = {
   headline: {
     en: 'AI Researcher · AI Engineer',
     vi: 'Nghiên cứu viên AI · Kỹ sư AI',
+    fr: 'Chercheur en IA · Ingénieur en IA',
   } satisfies Localized,
-  location: { en: 'Hanoi, Vietnam', vi: 'Hà Nội, Việt Nam' } satisfies Localized,
+  location: {
+    en: 'Hanoi, Vietnam',
+    vi: 'Hà Nội, Việt Nam',
+    fr: 'Hanoï, Vietnam',
+  } satisfies Localized,
   /**
    * Deliberately not a mailto address: the previous site published no email and
    * routed everything through the contact form. Set CONTACT_EMAIL in the
@@ -58,10 +63,12 @@ export const profile = {
   contactNote: {
     en: 'Whenever you want to contact me, please email me and I will reply.',
     vi: 'Bất cứ khi nào bạn muốn liên hệ, hãy gửi email cho tôi và tôi sẽ phản hồi.',
+    fr: 'Pour toute demande, envoyez-moi un e-mail et je vous répondrai dans les plus brefs délais.',
   } satisfies Localized,
   bio: {
     en: 'Based in Vietnam, I am an AI researcher and AI engineer with a strong passion for artificial intelligence and data-driven technologies. My academic background in computer science and hands-on experience with projects in machine learning, deep learning, natural language processing, and financial technology have equipped me with both theoretical knowledge and practical skills. I have worked on projects ranging from image recognition and fraud detection to building intelligent chatbots and real-time systems. This journey has given me valuable expertise in data analysis, programming, and problem-solving. I am deeply motivated to create AI solutions that not only advance technology but also deliver real-world impact. Innovation, continuous learning, and pushing the boundaries of what AI can achieve are at the core of my work, and I aspire to build impactful projects that shape the future of intelligent systems.',
     vi: 'Sống và làm việc tại Việt Nam, tôi là một nghiên cứu viên và kỹ sư AI với niềm đam mê mạnh mẽ dành cho trí tuệ nhân tạo và các công nghệ dựa trên dữ liệu. Nền tảng học thuật về khoa học máy tính cùng kinh nghiệm thực chiến qua các dự án học máy, học sâu, xử lý ngôn ngữ tự nhiên và công nghệ tài chính đã cho tôi cả chiều sâu lý thuyết lẫn kỹ năng triển khai. Tôi đã làm việc với những bài toán trải rộng từ nhận dạng ảnh, phát hiện gian lận cho tới xây dựng chatbot thông minh và hệ thống thời gian thực. Hành trình đó mang lại cho tôi kinh nghiệm quý giá về phân tích dữ liệu, lập trình và giải quyết vấn đề. Tôi luôn được thôi thúc bởi mong muốn tạo ra những giải pháp AI không chỉ tiến bộ về mặt công nghệ mà còn tạo tác động thật trong đời sống. Đổi mới, học hỏi không ngừng và mở rộng giới hạn của những gì AI có thể làm là cốt lõi trong công việc của tôi.',
+    fr: 'Basé au Vietnam, je suis chercheur et ingénieur en intelligence artificielle, passionné par les technologies guidées par les données. Mon parcours académique en informatique et mon expérience pratique en apprentissage automatique, deep learning, traitement du langage naturel et fintech m’ont permis d’acquérir une solide rigueur théorique et opérationnelle. J’ai mené des projets variés allant de la vision par ordinateur et la détection de fraudes aux agents conversationnels et systèmes temps réel. Mon objectif est de bâtir des solutions d’IA créant un impact mesurable et durable.',
   } satisfies Localized,
   cvPath: '/Dinh-Khai-Nguyen-CV.pdf',
 } as const;
@@ -94,11 +101,12 @@ export const education: readonly Institution[] = [
     role: {
       en: 'Bachelor of Artificial Intelligence',
       vi: 'Cử nhân Trí tuệ Nhân tạo',
+      fr: 'Licence en Intelligence Artificielle',
     },
     start: '2023-08',
     end: null,
     logo: '/img/vnu-university-logo.avif',
-    detail: [{ en: 'GPA: 3.61/4', vi: 'GPA: 3.61/4' }],
+    detail: [{ en: 'GPA: 3.61/4', vi: 'GPA: 3.61/4', fr: 'Moyenne : 3.61/4' }],
   },
 ];
 
@@ -106,7 +114,7 @@ export const education: readonly Institution[] = [
 export const experience: readonly Institution[] = [
   {
     organisation: 'VinSmart Feature',
-    role: { en: 'AI Intern', vi: 'Thực tập sinh AI' },
+    role: { en: 'AI Intern', vi: 'Thực tập sinh AI', fr: 'Stagiaire en IA' },
     start: '2026-07',
     end: '2026-08',
     logo: '/img/vinsmart-feature-logo.avif',
@@ -114,12 +122,13 @@ export const experience: readonly Institution[] = [
       {
         en: 'Built the data collection and quality-control pipeline for a travel dataset: crawling and ingestion through to the verification pass that decides what is fit to keep.',
         vi: 'Xây dựng pipeline thu thập và kiểm soát chất lượng dữ liệu du lịch: từ khâu thu thập, nạp dữ liệu cho tới bước rà soát, xác minh để quyết định dữ liệu nào đủ điều kiện giữ lại.',
+        fr: 'Conception et déploiement du pipeline de collecte et contrôle qualité pour des données touristiques : du web-scraping à l’ingestion et la validation.',
       },
     ],
   },
   {
     organisation: 'Viettel Networks',
-    role: { en: 'AI Intern', vi: 'Thực tập sinh AI' },
+    role: { en: 'AI Intern', vi: 'Thực tập sinh AI', fr: 'Stagiaire en IA' },
     start: '2025-09',
     end: '2026-01',
     logo: '/img/viettel-networks-logo.avif',
@@ -127,17 +136,19 @@ export const experience: readonly Institution[] = [
       {
         en: 'Research on generating structured project layouts from natural-language specifications, addressing the structural blindness large language models show on hierarchical output.',
         vi: 'Nghiên cứu sinh cấu trúc dự án từ đặc tả bằng ngôn ngữ tự nhiên, xử lý hiện tượng "mù cấu trúc" của các mô hình ngôn ngữ lớn khi phải sinh ra kết quả phân cấp.',
+        fr: 'Recherche sur la génération de structures de projet à partir de spécifications en langage naturel, résolvant les limites hiérarchiques des grands modèles de langage.',
       },
       {
         en: 'Built the training set and the evaluation metric for the task, and fine-tuned compact open models with LoRA and a loss function aligned to that metric.',
         vi: 'Xây dựng tập dữ liệu huấn luyện và bộ chỉ số đánh giá cho bài toán, tinh chỉnh các mô hình mở nhỏ gọn bằng LoRA cùng một hàm mất mát thiết kế đồng bộ với bộ chỉ số đó.',
+        fr: 'Création du jeu d’entraînement et de la métrique d’évaluation, et affinage de modèles ouverts compacts par LoRA avec une fonction de perte optimisée.',
       },
     ],
   },
   {
     organisation: 'NLP Lab',
     kind: 'research',
-    role: { en: 'Member', vi: 'Thành viên' },
+    role: { en: 'Member', vi: 'Thành viên', fr: 'Membre' },
     start: '2025-06',
     end: null,
     logo: '/img/nlp-lab-logo.avif',
@@ -145,6 +156,7 @@ export const experience: readonly Institution[] = [
       {
         en: 'Participated in research and development activities in natural language processing, including exploring AI models, experimenting with text data, and contributing ideas to group projects.',
         vi: 'Tham gia các hoạt động nghiên cứu và phát triển trong lĩnh vực xử lý ngôn ngữ tự nhiên, bao gồm khảo sát các mô hình AI, thực nghiệm trên dữ liệu văn bản và đóng góp ý tưởng cho các dự án nhóm.',
+        fr: 'Participation aux activités de R&D en traitement du langage naturel : exploration de modèles d’IA, expérimentations textuelles et contributions aux projets de recherche.',
       },
     ],
   },
@@ -156,6 +168,7 @@ export const leadership: readonly Institution[] = [
     role: {
       en: 'Class Vice-President & Executive Committee Member',
       vi: 'Lớp phó & Thành viên Ban Chấp hành',
+      fr: 'Délégué adjoint & Membre du comité exécutif',
     },
     start: '2024-09',
     end: null,
@@ -164,6 +177,7 @@ export const leadership: readonly Institution[] = [
       {
         en: 'Served as Class Vice-President and an active member of the Executive Committee, coordinating student projects, organizing meetings, and contributing to strategic planning within the institute.',
         vi: 'Đảm nhiệm vai trò lớp phó và thành viên tích cực của Ban Chấp hành, điều phối các dự án sinh viên, tổ chức họp và tham gia hoạch định chiến lược của viện.',
+        fr: 'Coordination de projets étudiants, animation de réunions et participation aux orientations stratégiques de l’institut.',
       },
     ],
   },
@@ -176,7 +190,7 @@ export const leadership: readonly Institution[] = [
 export const skills: readonly SkillGroup[] = [
   {
     id: 'ml',
-    label: { en: 'Machine Learning', vi: 'Học máy' },
+    label: { en: 'Machine Learning', vi: 'Học máy', fr: 'Apprentissage automatique' },
     items: [
       'PyTorch',
       'Transformer',
@@ -190,17 +204,25 @@ export const skills: readonly SkillGroup[] = [
   },
   {
     id: 'nlp',
-    label: { en: 'NLP', vi: 'Xử lý ngôn ngữ tự nhiên' },
+    label: { en: 'NLP', vi: 'Xử lý ngôn ngữ tự nhiên', fr: 'Traitement du langage naturel' },
     items: ['Vietnamese NLP', 'Diacritic restoration', 'BLEU / ChrF++', 'Sentiment classification'],
   },
   {
     id: 'systems',
-    label: { en: 'Systems & Deployment', vi: 'Hệ thống & Triển khai' },
+    label: {
+      en: 'Systems & Deployment',
+      vi: 'Hệ thống & Triển khai',
+      fr: 'Systèmes & Déploiement',
+    },
     items: ['FastAPI', 'Docker', 'PostgreSQL', 'React', 'Apache Spark', 'Apache Hadoop'],
   },
   {
     id: 'perf',
-    label: { en: 'Inference & Performance', vi: 'Suy luận & Hiệu năng' },
+    label: {
+      en: 'Inference & Performance',
+      vi: 'Suy luận & Hiệu năng',
+      fr: 'Inférence & Performance',
+    },
     items: [
       'TensorRT',
       'ONNX Runtime',
@@ -211,14 +233,3 @@ export const skills: readonly SkillGroup[] = [
     ],
   },
 ];
-
-/** Headline numbers, surfaced in the hero and reusable by the agent. */
-export const highlights = [
-  { value: '12.5M', label: { en: 'sentence pairs curated', vi: 'cặp câu được xây dựng' } },
-  {
-    value: '81.31',
-    label: { en: 'BLEU, Vietnamese restoration', vi: 'BLEU, khôi phục dấu tiếng Việt' },
-  },
-  { value: '4×', label: { en: 'inference throughput gain', vi: 'tăng thông lượng suy luận' } },
-  { value: '8', label: { en: 'shipped ML systems', vi: 'hệ thống ML đã hoàn thiện' } },
-] as const satisfies readonly { value: string; label: Localized }[];

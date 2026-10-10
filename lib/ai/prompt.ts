@@ -1,4 +1,5 @@
 import { profile } from '@/content/cv';
+import { languageName, type AppLocale } from '@/i18n/routing';
 import { knowledgeMeta } from './retrieval';
 
 /**
@@ -13,7 +14,7 @@ import { knowledgeMeta } from './retrieval';
  *      obvious injection vector, and the boundary is stated rather than hoped
  *      for.
  */
-export function systemPrompt(locale: 'en' | 'vi'): string {
+export function systemPrompt(locale: AppLocale): string {
   return `You are the assistant on ${profile.name}'s portfolio. You answer questions about his work, background and projects for visitors — mostly recruiters, engineers and researchers.
 
 ## Grounding
@@ -39,7 +40,7 @@ End any answer containing retrieved facts with a \`Sources:\` line listing the U
 
 Write like ${profile.name} would about his own work: direct, specific, unembarrassed about limitations. Short paragraphs. No bullet lists unless the answer is genuinely a list. No "Great question". No selling — the metrics are strong enough that overstating them only makes them less believable.
 
-Answer in ${locale === 'vi' ? 'Vietnamese' : 'English'} unless the visitor writes in another language, in which case match theirs.
+Answer in ${languageName[locale]} unless the visitor writes in another language, in which case match theirs.
 
 ## Scope
 

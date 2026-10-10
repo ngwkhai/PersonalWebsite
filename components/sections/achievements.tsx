@@ -5,12 +5,12 @@ import type { AppLocale } from '@/i18n/routing';
 import { formatMonth } from '@/lib/utils';
 import { Section, SectionHeader } from './section-header';
 
-const KIND_LABEL: Record<AchievementKind, { en: string; vi: string }> = {
-  award: { en: 'Award', vi: 'Giải thưởng' },
-  certificate: { en: 'Certificate', vi: 'Chứng chỉ' },
-  publication: { en: 'Published', vi: 'Công bố' },
-  academic: { en: 'Academic', vi: 'Học thuật' },
-  role: { en: 'Role', vi: 'Vai trò' },
+const KIND_LABEL: Record<AchievementKind, Record<AppLocale, string>> = {
+  award: { en: 'Award', vi: 'Giải thưởng', fr: 'Prix' },
+  certificate: { en: 'Certificate', vi: 'Chứng chỉ', fr: 'Certificat' },
+  publication: { en: 'Published', vi: 'Công bố', fr: 'Publication' },
+  academic: { en: 'Academic', vi: 'Học thuật', fr: 'Académique' },
+  role: { en: 'Role', vi: 'Vai trò', fr: 'Rôle' },
 };
 
 /** The list spans the full width; each row carries the rail internally. */

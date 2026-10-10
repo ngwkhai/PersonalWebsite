@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { embedMany } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { tokenize } from '../lib/ai/tokenize';
-import type { Chunk, KnowledgeIndex } from '../lib/ai/types';
+import type { Chunk, CorpusLocale, KnowledgeIndex } from '../lib/ai/types';
 import {
   profile,
   education,
@@ -31,7 +31,8 @@ import writingJson from '../.velite/writing.json' with { type: 'json' };
 
 const EMBEDDING_MODEL = 'text-embedding-3-small';
 const OUT = 'lib/ai/knowledge.json';
-const LOCALES: Locale[] = ['en', 'vi'];
+/** French borrows the English corpus at query time; see corpusFor in retrieval. */
+const LOCALES: CorpusLocale[] = ['en', 'vi'];
 
 /**
  * Declared structurally rather than inferred from the JSON: velite's output is
@@ -94,7 +95,7 @@ function splitByHeading(markdown: string): { heading: string; body: string }[] {
 }
 
 function projectChunks(project: RawProject): Chunk[] {
-  const locale = project.locale as Locale;
+  const locale = project.locale as CorpusLocale;
   const url = `/${locale}/projects/${project.slug}`;
   const chunks: Chunk[] = [];
 
@@ -130,14 +131,14 @@ function projectChunks(project: RawProject): Chunk[] {
 }
 
 function postChunks(post: RawPost): Chunk[] {
-  const locale = post.locale as Locale;
+  const locale = post.locale as CorpusLocale;
   const url = `/${locale}/writing/${post.slug}`;
   return splitByHeading(post.raw).map(({ heading, body }) =>
     chunk({ locale, kind: 'post', title: post.title, section: heading, url, text: body }),
   );
 }
 
-function profileChunks(locale: Locale): Chunk[] {
+function profileChunks(locale: CorpusLocale): Chunk[] {
   const url = `/${locale}`;
   const make = (section: string, text: string) =>
     chunk({ locale, kind: 'profile', title: profile.name, section, url, text });

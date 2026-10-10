@@ -4,7 +4,7 @@ import { education, profile } from '../content/cv';
 test.describe('navigation', () => {
   test('redirects the bare root to a locale', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/(en|vi)$/);
+    await expect(page).toHaveURL(/\/(en|vi|fr)$/);
   });
 
   test('reaches every homepage section from the pinned nav', async ({ page }) => {
@@ -36,7 +36,13 @@ test.describe('navigation', () => {
 
   test('switches locale without leaving the page', async ({ page }) => {
     await page.goto('/en/projects');
-    await page.getByRole('button', { name: 'VI', exact: true }).click();
+    // Below sm the switcher lives in the menu drawer rather than the header.
+    const toggle = page.getByRole('button', { name: 'Switch language' });
+    if (!(await toggle.isVisible())) {
+      await page.getByRole('button', { name: 'Menu' }).click();
+    }
+    await toggle.click();
+    await page.getByRole('menuitem', { name: /Tiếng Việt/ }).click();
     await expect(page).toHaveURL(/\/vi\/projects$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });

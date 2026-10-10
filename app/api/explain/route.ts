@@ -4,7 +4,7 @@ import { openai, MODELS, estimateCost } from '@/lib/ai/models';
 import { getProject } from '@/lib/content';
 import { AUDIENCES } from '@/lib/ai/schemas';
 import { guardAiRequest, recordSpend, explainLimit, redis } from '@/lib/rate-limit';
-import { locales } from '@/i18n/routing';
+import { languageName, locales } from '@/i18n/routing';
 
 export const maxDuration = 20;
 
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     model: openai(MODELS.cheap),
     system: `Rewrite a project summary for ${BRIEF[audience]}
 
-Two or three sentences, at most 70 words. Use only what the case study says — never add a fact, a number or a technology that is not there. Quote metrics exactly. Write in ${locale === 'vi' ? 'Vietnamese' : 'English'}. Return prose only, no preamble and no heading.`,
+Two or three sentences, at most 70 words. Use only what the case study says — never add a fact, a number or a technology that is not there. Quote metrics exactly. Write in ${languageName[locale]}. Return prose only, no preamble and no heading.`,
     prompt: `Title: ${project.title}
 Summary: ${project.summary}
 Role: ${project.role}

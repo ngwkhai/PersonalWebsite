@@ -52,6 +52,14 @@ describe('retrieve', () => {
     expect(hits.every((hit) => hit.chunk.locale === 'vi')).toBe(true);
   });
 
+  it('searches the English corpus for French and cites the French pages', async () => {
+    const hits = await retrieve('ChrF++ score', { locale: 'fr' });
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.every((hit) => hit.chunk.locale === 'en')).toBe(true);
+    expect(hits.every((hit) => hit.chunk.url.startsWith('/fr'))).toBe(true);
+    expect(hits.some((hit) => hit.chunk.url.includes('neural-machine-translation'))).toBe(true);
+  });
+
   it('answers an undiacritised Vietnamese query', async () => {
     const hits = await retrieve('khoi phuc dau tieng viet', { locale: 'vi' });
     expect(hits.some((hit) => hit.chunk.url.includes('neural-machine-translation'))).toBe(true);
@@ -99,7 +107,9 @@ describe('retrieve, document mode', () => {
   it('reads a posting that the query floor would have thrown away', async () => {
     expect(lexicalCoverage(DATA_ANALYST_JD, 'query').passes).toBe(false);
     expect(lexicalCoverage(DATA_ANALYST_JD, 'document').passes).toBe(true);
-    expect((await retrieve(DATA_ANALYST_JD, { locale: 'en', mode: 'document' })).length).toBeGreaterThan(0);
+    expect(
+      (await retrieve(DATA_ANALYST_JD, { locale: 'en', mode: 'document' })).length,
+    ).toBeGreaterThan(0);
   });
 
   it('leaves the chat floor exactly where it was', () => {
@@ -107,7 +117,9 @@ describe('retrieve, document mode', () => {
     // one caller, it did not lower the floor.
     expect(lexicalCoverage(DATA_ANALYST_JD, 'query').floor).toBe(0.4);
     expect(lexicalCoverage(DATA_ANALYST_JD, 'document').floor).toBe(0.25);
-    expect(lexicalCoverage('what is the best recipe for sourdough bread', 'query').passes).toBe(false);
+    expect(lexicalCoverage('what is the best recipe for sourdough bread', 'query').passes).toBe(
+      false,
+    );
   });
 
   /**

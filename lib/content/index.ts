@@ -1,13 +1,17 @@
 import { projects as allProjects, writing as allWriting } from '#content';
 import type { AppLocale } from '@/i18n/routing';
 
+import { routing } from '@/i18n/routing';
+
 export type Project = (typeof allProjects)[number];
 export type Post = (typeof allWriting)[number];
 
 const byOrder = (a: Project, b: Project) => a.order - b.order;
 
 export function getProjects(locale: AppLocale): Project[] {
-  return allProjects.filter((p) => p.locale === locale).sort(byOrder);
+  const match = allProjects.filter((p) => p.locale === locale).sort(byOrder);
+  if (match.length > 0) return match;
+  return allProjects.filter((p) => p.locale === 'en').sort(byOrder);
 }
 
 export function getFeaturedProjects(locale: AppLocale): Project[] {
@@ -26,12 +30,16 @@ export function groupProjects(projects: Project[]): { live: Project[]; research:
 }
 
 export function getProject(locale: AppLocale, slug: string): Project | undefined {
-  return allProjects.find((p) => p.locale === locale && p.slug === slug);
+  return (
+    allProjects.find((p) => p.locale === locale && p.slug === slug) ??
+    allProjects.find((p) => p.locale === 'en' && p.slug === slug)
+  );
 }
 
 /** Every slug in every locale — used by generateStaticParams. */
 export function allProjectParams(): { locale: AppLocale; slug: string }[] {
-  return allProjects.map((p) => ({ locale: p.locale as AppLocale, slug: p.slug }));
+  const slugs = [...new Set(allProjects.map((p) => p.slug))];
+  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
 /** Wraps around, so the last case study still offers somewhere to go next. */
@@ -43,13 +51,20 @@ export function getNextProject(locale: AppLocale, slug: string): Project | undef
 }
 
 export function getPosts(locale: AppLocale): Post[] {
-  return allWriting
+  const match = allWriting
     .filter((p) => p.locale === locale && !p.draft)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  if (match.length > 0) return match;
+  return allWriting
+    .filter((p) => p.locale === 'en' && !p.draft)
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function getPost(locale: AppLocale, slug: string): Post | undefined {
-  return allWriting.find((p) => p.locale === locale && p.slug === slug);
+  return (
+    allWriting.find((p) => p.locale === locale && p.slug === slug) ??
+    allWriting.find((p) => p.locale === 'en' && p.slug === slug)
+  );
 }
 
 /** Both locales, for the knowledge index and the sitemap. */

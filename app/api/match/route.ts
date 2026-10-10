@@ -12,12 +12,18 @@ import {
   MAX_CACHE_BYTES,
 } from '@/lib/ai/match';
 import { guardAiRequest, recordSpend, matchLimit, redis } from '@/lib/rate-limit';
-import { locales } from '@/i18n/routing';
+import { languageName, locales, type AppLocale } from '@/i18n/routing';
 import { profile } from '@/content/cv';
 
 export const maxDuration = 60;
 
 const MIN_JD = 120;
+
+const NO_EVIDENCE: Record<AppLocale, string> = {
+  en: 'Nothing in this portfolio speaks to the posting you pasted.',
+  vi: 'Hồ sơ trên trang này không có nội dung nào liên quan đến mô tả công việc vừa dán.',
+  fr: 'Rien dans ce portfolio ne correspond à l’offre que vous avez collée.',
+};
 const MAX_JD = 12_000;
 
 const body = z.object({
@@ -80,19 +86,14 @@ export async function POST(request: Request) {
     // Nothing in the corpus speaks to this posting. Say so for free rather than
     // paying the frontier model to discover it.
     return json({
-      verdict:
-        locale === 'vi'
-          ? 'Hồ sơ trên trang này không có nội dung nào liên quan đến mô tả công việc vừa dán.'
-          : 'Nothing in this portfolio speaks to the posting you pasted.',
+      verdict: NO_EVIDENCE[locale],
       requirements: [],
       talkingPoints: [],
     });
   }
 
   const requirementList = extracted
-    ? extracted.requirements.requirements
-        .map((item) => `- [${item.kind}] ${item.text}`)
-        .join('\n')
+    ? extracted.requirements.requirements.map((item) => `- [${item.kind}] ${item.text}`).join('\n')
     : null;
 
   const result = streamObject({
@@ -112,7 +113,7 @@ ${
 
 The numeric fit score is computed from your levels by code. Do not state a score, a percentage or a rating anywhere in the verdict or the talking points.
 
-Write in ${locale === 'vi' ? 'Vietnamese' : 'English'}.
+Write in ${languageName[locale]}.
 
 ## Evidence
 

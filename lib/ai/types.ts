@@ -1,8 +1,14 @@
 export type ChunkKind = 'project' | 'post' | 'profile';
 
+/**
+ * The languages the corpus is written in. French has an interface but no case
+ * studies of its own, so it is not one of them; retrieval maps it to English.
+ */
+export type CorpusLocale = 'en' | 'vi';
+
 export interface Chunk {
   readonly id: string;
-  readonly locale: 'en' | 'vi';
+  readonly locale: CorpusLocale;
   readonly kind: ChunkKind;
   /** Human title of the source document, e.g. the project title. */
   readonly title: string;
