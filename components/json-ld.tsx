@@ -11,7 +11,8 @@ export function JsonLd({ locale }: { locale: AppLocale }) {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: profile.name,
-    alternateName: profile.nameVi,
+    // Every spelling a search for him might use.
+    alternateName: [profile.nameVi, profile.nameAlt],
     url: `${SITE_URL}/${locale}`,
     // The same face the header, the tab icon and the hero use.
     image: `${SITE_URL}/img/avatar.webp`,

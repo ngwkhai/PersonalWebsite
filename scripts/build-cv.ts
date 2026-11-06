@@ -14,7 +14,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { profile, education, experience, leadership, skills } from '../content/cv';
+import { profile, displayName, education, experience, leadership, skills } from '../content/cv';
 import type { Institution } from '../content/cv';
 import { achievementsByDate } from '../content/achievements';
 import projectsJson from '../.velite/projects.json' with { type: 'json' };
@@ -140,7 +140,7 @@ function exportData(locale: Locale) {
     }));
 
   return {
-    name: locale === 'vi' ? profile.nameVi : profile.name,
+    name: displayName(locale),
     bio: profile.bio[locale],
     work: employers(
       experience.filter((item) => item.kind !== 'research'),

@@ -6,7 +6,7 @@ import { Fraunces, Be_Vietnam_Pro, IBM_Plex_Mono } from 'next/font/google';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/site';
 import { localeAlternates } from '@/lib/metadata';
-import { profile } from '@/content/cv';
+import { displayName, profile } from '@/content/cv';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SmoothScroll } from '@/components/motion/smooth-scroll';
@@ -68,8 +68,8 @@ export async function generateMetadata({
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: `${profile.name} — ${profile.headline[l]}`,
-      template: `%s — ${profile.name}`,
+      default: `${displayName(l)} — ${profile.headline[l]}`,
+      template: `%s — ${displayName(l)}`,
     },
     // His own first sentence, rather than a line written for him.
     description: summary,
@@ -78,11 +78,11 @@ export async function generateMetadata({
       type: 'website',
       locale: locale === 'vi' ? 'vi_VN' : locale === 'fr' ? 'fr_FR' : 'en_US',
       url: `/${locale}`,
-      siteName: profile.name,
-      title: `${profile.name} — ${profile.headline[l]}`,
+      siteName: displayName(l),
+      title: `${displayName(l)} — ${profile.headline[l]}`,
       // His own first sentence, rather than a line written for him.
       description: summary,
-      images: [{ url: `/api/og?locale=${locale}`, width: 1200, height: 630, alt: profile.name }],
+      images: [{ url: `/api/og?locale=${locale}`, width: 1200, height: 630, alt: displayName(l) }],
     },
     twitter: { card: 'summary_large_image' },
     robots: { index: true, follow: true },

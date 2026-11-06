@@ -1,38 +1,35 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { openChat } from '@/lib/ui-events';
 import { stripDiacritics, cn } from '@/lib/utils';
 
-const NAME = 'Nguyễn Đình Khải';
 const DURATION = 1100;
 const HOLD = 180;
 
-const CHARS = Array.from(NAME);
-
-/** Indices where the accented name differs from its stripped form. */
-const TARGETS: readonly number[] = CHARS.reduce<number[]>((acc, char, index) => {
-  if (stripDiacritics(char) !== char) acc.push(index);
-  return acc;
-}, []);
-const TARGET_SET = new Set(TARGETS);
-
 /**
- * Grouped into words with their absolute character indices. Each glyph needs
- * its own element to animate, but a run of inline-blocks breaks anywhere — the
- * name would wrap as "Kh / ai". Words are the unbreakable unit.
+ * Splits the name for the animation. `targets` are the indices where the
+ * accented name differs from its stripped form, and `words` group glyphs with
+ * their absolute indices: each glyph needs its own element to animate, but a
+ * run of inline-blocks breaks anywhere — the name would wrap as "Kh / ai".
+ * Words are the unbreakable unit.
  */
-const WORDS: { char: string; index: number }[][] = (() => {
+function splitName(name: string) {
+  const chars = Array.from(name);
+  const targets = chars.reduce<number[]>((acc, char, index) => {
+    if (stripDiacritics(char) !== char) acc.push(index);
+    return acc;
+  }, []);
   const words: { char: string; index: number }[][] = [[]];
-  CHARS.forEach((char, index) => {
+  chars.forEach((char, index) => {
     if (char === ' ') words.push([]);
     else words.at(-1)!.push({ char, index });
   });
-  return words;
-})();
+  return { targets, targetSet: new Set(targets), words };
+}
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -47,13 +44,18 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
  * screen readers never see the degraded state; the stripped frame is written in
  * a layout effect, before paint. Under prefers-reduced-motion nothing runs at
  * all.
+ *
+ * Only the Vietnamese spelling has diacritics to restore. English and French
+ * readers get the name as they would write it, given names first, and the
+ * animation finds nothing to do.
  */
-export function Hero({ headline, bio }: { headline: string; bio: string }) {
+export function Hero({ name, headline, bio }: { name: string; headline: string; bio: string }) {
   const t = useTranslations('hero');
   const split = bio.indexOf('. ') + 1;
   const lede = bio.slice(0, split);
   const rest = bio.slice(split).trim();
-  const [restored, setRestored] = useState<Set<number>>(() => new Set(TARGETS));
+  const { targets, targetSet, words } = useMemo(() => splitName(name), [name]);
+  const [restored, setRestored] = useState<Set<number>>(() => new Set(targets));
   const [flashing, setFlashing] = useState<Set<number>>(() => new Set());
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -63,15 +65,16 @@ export function Hero({ headline, bio }: { headline: string; bio: string }) {
   };
 
   const play = useCallback(() => {
+    if (targets.length === 0) return;
     clearTimers();
     setRestored(new Set());
     setFlashing(new Set());
 
     // Restore left to right but with jitter, so it reads as a model decoding
     // rather than a typewriter effect.
-    const schedule = TARGETS.map((index, position) => ({
+    const schedule = targets.map((index, position) => ({
       index,
-      at: HOLD + (position / TARGETS.length) * DURATION + Math.random() * 130,
+      at: HOLD + (position / targets.length) * DURATION + Math.random() * 130,
     }));
 
     let last = 0;
@@ -98,7 +101,7 @@ export function Hero({ headline, bio }: { headline: string; bio: string }) {
     // and remounts, and a flag set up front would leave the second mount
     // showing a stripped name with no animation left to restore it.
     timers.current.push(setTimeout(() => sessionStorage.setItem('restored', '1'), last + 600));
-  }, []);
+  }, [targets]);
 
   useIsomorphicLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -113,27 +116,26 @@ export function Hero({ headline, bio }: { headline: string; bio: string }) {
     // separate intro section it used to anchor no longer exists.
     <section id="about" className="shell scroll-mt-28 pt-28 pb-[var(--space-section)] sm:pt-36">
       <div className="rail-grid">
-        {/* The rail stays empty here so the hero aligns with every section
-            below it. It used to carry a "restored / replay" readout for the
-            name animation, which was a caption for something that plays once,
-            for a second, and that most visitors never see. */}
-        <div aria-hidden className="hidden md:block" />
+        {/* Below lg the rail stays empty, so the stacked hero aligns with every
+            section below it. */}
+        <div aria-hidden className="hidden md:block lg:hidden" />
 
-        {/* items-start so the portrait's top edge lines up with the top of the
-            name, rather than floating below it. */}
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-14">
+        {/* From lg up the portrait takes the rail as well, so it starts at the
+            page's left edge, in line with the header mark and the section
+            labels below, instead of floating a rail's width in. Below lg it
+            sits above the name. items-start so its top edge lines up with the
+            top of the name, rather than floating below it. */}
+        <div className="grid items-start gap-10 lg:col-span-2 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-14">
           <div className="min-w-0">
             <h1 className="font-display text-ink overflow-hidden text-[clamp(1.75rem,5.6vw,4.75rem)] leading-[0.95] whitespace-nowrap">
               {/* The accessible name is the real spelling; spans are visual only. */}
-              <span className="sr-only">{NAME}</span>
+              <span className="sr-only">{name}</span>
               <span aria-hidden className="inline-flex gap-x-[0.28em] whitespace-nowrap">
-                {WORDS.map((word, wordIndex) => (
+                {words.map((word, wordIndex) => (
                   <span key={wordIndex} className="inline-flex whitespace-nowrap">
                     {word.map(({ char, index }) => {
                       const show =
-                        !TARGET_SET.has(index) || restored.has(index)
-                          ? char
-                          : stripDiacritics(char);
+                        !targetSet.has(index) || restored.has(index) ? char : stripDiacritics(char);
                       return (
                         <span
                           key={index}
@@ -174,10 +176,10 @@ export function Hero({ headline, bio }: { headline: string; bio: string }) {
             </div>
           </div>
 
-          <figure className="bg-sunk relative order-first aspect-[4/5] w-40 overflow-hidden sm:w-52 lg:order-none lg:w-full">
+          <figure className="bg-sunk relative order-first aspect-[4/5] w-40 overflow-hidden sm:w-52 lg:w-full">
             <Image
-              src="/img/1.avif"
-              alt={`${NAME} — ${headline}`}
+              src="/img/portrait.avif"
+              alt={`${name} — ${headline}`}
               fill
               priority
               sizes="(max-width: 1024px) 13rem, 17rem"

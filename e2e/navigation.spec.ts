@@ -84,7 +84,7 @@ test.describe('navigation', () => {
 
   test('serves the résumé as real text, not only a PDF', async ({ page }) => {
     await page.goto('/en/resume');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(profile.nameVi);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(profile.name);
     // Asserted from the source of truth so a reformat cannot silently drift it.
     await expect(page.getByText(education[0]!.detail[0]!.en)).toBeVisible();
   });

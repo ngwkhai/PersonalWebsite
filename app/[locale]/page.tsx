@@ -11,7 +11,7 @@ import { ProjectList } from '@/components/sections/project-card';
 import { ContactForm } from '@/components/sections/contact-form';
 import { Section, SectionHeader } from '@/components/sections/section-header';
 import { getFeaturedProjects, groupProjects } from '@/lib/content';
-import { profile } from '@/content/cv';
+import { displayName, profile } from '@/content/cv';
 import { routing, type AppLocale } from '@/i18n/routing';
 
 export function generateStaticParams() {
@@ -29,9 +29,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <Hero headline={profile.headline[l]} bio={profile.bio[l]} />
+      <Hero name={displayName(l)} headline={profile.headline[l]} bio={profile.bio[l]} />
       <Education />
-      <Skills />
       <Experience />
 
       <Section id="projects">
@@ -58,6 +57,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <ProjectList label={t('researchProjects')} projects={featured.research} level={3} />
         </div>
       </Section>
+
+      <Skills />
 
       <Achievements />
       <WritingList limit={4} />

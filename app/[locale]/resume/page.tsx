@@ -4,6 +4,7 @@ import { Download } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import {
   cvFiles,
+  displayName,
   profile,
   socials,
   education,
@@ -31,7 +32,7 @@ export async function generateMetadata({
   const l = locale as AppLocale;
   return {
     title: t('resume'),
-    description: `${profile.name} — ${profile.headline[l]}`,
+    description: `${displayName(l)} — ${profile.headline[l]}`,
     alternates: { canonical: `/${locale}/resume` },
   };
 }
@@ -89,7 +90,7 @@ export default async function ResumePage({ params }: { params: Promise<{ locale:
         <p className="label">{t('resume')}</p>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h1 className="font-display text-h1 text-ink leading-[1.05]">{profile.nameVi}</h1>
+            <h1 className="font-display text-h1 text-ink leading-[1.05]">{displayName(l)}</h1>
             <p className="text-ink-2 mt-2 text-lg">{profile.headline[l]}</p>
             <p className="label mt-3 !tracking-normal !normal-case">
               {profile.location[l]} ·{' '}

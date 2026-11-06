@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { getProject } from '@/lib/content';
-import { profile } from '@/content/cv';
+import { displayName, profile } from '@/content/cv';
 import { locales, type AppLocale } from '@/i18n/routing';
 
 export const runtime = 'nodejs';
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const project = slug ? getProject(locale, slug) : undefined;
 
   const kicker = project ? project.kicker : profile.headline[locale];
-  const title = project ? project.title : profile.nameVi;
+  const title = project ? project.title : displayName(locale);
   const metrics = project
     ? project.metrics.slice(0, 3).map((metric) => ({ label: metric.label, value: metric.value }))
     : [
@@ -83,7 +83,7 @@ export async function GET(request: Request) {
             </div>
           ))}
         </div>
-        <div style={{ display: 'flex', fontSize: 22, color: '#6b6579' }}>{profile.name}</div>
+        <div style={{ display: 'flex', fontSize: 22, color: '#6b6579' }}>{displayName(locale)}</div>
       </div>
     </div>,
     { width: 1200, height: 630 },

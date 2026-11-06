@@ -7,7 +7,7 @@ const OUT = 'public/img';
 // Everything the new site actually references. The rest of legacy/assets/img
 // (project-ppw, DVT_9671, home-perfil, vnu-logo) is unused and stays behind.
 const KEEP = new Set([
-  '1.png', 'logo-web.png', 'vnu-university-logo.png', 'uet-ai-logo.png', 'nlp-lab-logo.jpg',
+  'logo-web.png', 'vnu-university-logo.png', 'uet-ai-logo.png', 'nlp-lab-logo.jpg',
   'project-nlp.png', 'project-docker.png', 'project-qts.png', 'project-ccfd.png',
   'project-tsc.png', 'project-yolov1.png', 'project-gpu.png',
 ]);

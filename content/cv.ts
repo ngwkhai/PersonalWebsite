@@ -41,8 +41,15 @@ export interface SkillGroup {
 }
 
 export const profile = {
-  name: 'Nguyen Dinh Khai',
+  /**
+   * Given names first and without diacritics, as an English or French reader
+   * expects and as his CV writes it. Vietnamese readers see `nameVi`; use
+   * `displayName` rather than choosing between them by hand.
+   */
+  name: 'Dinh Khai Nguyen',
   nameVi: 'Nguyễn Đình Khải',
+  /** The family-first order without diacritics, which people also search for. */
+  nameAlt: 'Nguyen Dinh Khai',
   /** Rendered as three stacked lines in the hero, as on the previous site. */
   nameLines: ['Dinh', 'Khai', 'Nguyen'] as const,
   headline: {
@@ -90,6 +97,11 @@ export const cvFiles = {
     fr: '/cv/Nguyen-Dinh-Khai-CV-en-full.pdf',
   },
 } as const satisfies Record<'short' | 'full', Localized>;
+
+/** The name as a reader of `locale` writes it. */
+export function displayName(locale: Locale): string {
+  return locale === 'vi' ? profile.nameVi : profile.name;
+}
 
 export const socials: readonly Social[] = [
   { label: 'GitHub', href: 'https://github.com/ngwkhai', handle: 'ngwkhai', primary: true },

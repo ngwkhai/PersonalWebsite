@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Menu, X, Search } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { ThemeToggle } from './theme-toggle';
@@ -10,12 +10,14 @@ import { LanguageToggle } from './language-toggle';
 import { cn } from '@/lib/utils';
 import { openChat, openPalette } from '@/lib/ui-events';
 import { SECTION_IDS } from '@/lib/sections';
-import { profile } from '@/content/cv';
+import { displayName } from '@/content/cv';
+import type { AppLocale } from '@/i18n/routing';
 import { useScrollSpy } from '@/lib/use-scrollspy';
 import { useScrollLock } from '@/lib/scroll-lock';
 
 export function SiteHeader() {
   const t = useTranslations('nav');
+  const locale = useLocale() as AppLocale;
   const tp = useTranslations('palette');
   const pathname = usePathname();
   const [lifted, setLifted] = useState(false);
@@ -144,7 +146,7 @@ export function SiteHeader() {
             {/* Mark / Brand avatar */}
             <Link
               href="/"
-              aria-label={profile.name}
+              aria-label={displayName(locale)}
               className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap"
             >
               <span className="border-rule group-hover:border-ink-3 bg-sunk relative block size-9 overflow-hidden rounded-full border transition-colors">

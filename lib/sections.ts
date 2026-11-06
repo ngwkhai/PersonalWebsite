@@ -6,9 +6,11 @@
  */
 export const HOME_SECTIONS = [
   { id: 'education', key: 'education' },
-  { id: 'skills', key: 'skills' },
   { id: 'experience', key: 'experience' },
   { id: 'projects', key: 'projects' },
+  // After the work: the skills are evidenced by it, so they read as a
+  // summary of what came above rather than a claim made up front.
+  { id: 'skills', key: 'skills' },
   { id: 'achievements', key: 'achievements' },
   { id: 'writing', key: 'writing' },
   { id: 'resume', key: 'resume' },

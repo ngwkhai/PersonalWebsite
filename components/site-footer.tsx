@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { profile, socials } from '@/content/cv';
+import { displayName, profile, socials } from '@/content/cv';
 import type { AppLocale } from '@/i18n/routing';
 
 export async function SiteFooter() {
@@ -38,7 +38,7 @@ export async function SiteFooter() {
           </ul>
 
           <p className="label !tracking-normal !normal-case">
-            © {new Date().getFullYear()} {profile.name}. {t('rights')}
+            © {new Date().getFullYear()} {displayName(locale)}. {t('rights')}
           </p>
         </div>
       </div>
