@@ -25,6 +25,13 @@ const nextConfig: NextConfig = {
   // resolving rather than 404ing.
   async redirects() {
     return [
+      // The previous CV, a scanned image. Links to it already went out in
+      // applications, so it now resolves to the one-page CV that replaced it.
+      {
+        source: '/Dinh-Khai-Nguyen-CV.pdf',
+        destination: '/cv/Nguyen-Dinh-Khai-CV-en.pdf',
+        permanent: true,
+      },
       { source: '/:locale(en|vi)/work', destination: '/:locale/projects', permanent: true },
       {
         source: '/:locale(en|vi)/work/:slug',

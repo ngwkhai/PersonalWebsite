@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Download } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import {
+  cvFiles,
   profile,
   socials,
   education,
@@ -69,10 +70,9 @@ function Role({ item, locale }: { item: Institution; locale: AppLocale }) {
 /**
  * The résumé as a real page rather than only a PDF.
  *
- * The PDF in the repository is a scan with no text layer, so it is invisible
- * to search engines, unreadable by screen readers and uncitable by the agent.
- * This page is generated from content/cv.ts, which fixes all three, and prints
- * cleanly. The PDF stays available for anyone who wants a file.
+ * A PDF is a file to send, not a page to read: search engines and the agent
+ * work from this one, generated from content/cv.ts. The PDFs beside it are
+ * built from the same data by `pnpm cv`: one page, and the full record.
  */
 export default async function ResumePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -99,14 +99,24 @@ export default async function ResumePage({ params }: { params: Promise<{ locale:
                 .join(' · ')}
             </p>
           </div>
-          <a
-            href={profile.cvPath}
-            download
-            className="label border-ink !text-ink hover:bg-ink hover:!text-paper inline-flex items-center gap-2 border px-4 py-2.5 transition-colors print:hidden"
-          >
-            <Download size={13} strokeWidth={2} aria-hidden />
-            {ts('resumeDownload')}
-          </a>
+          <div className="flex flex-wrap gap-3 print:hidden">
+            <a
+              href={cvFiles.short[l]}
+              download
+              className="label border-ink !text-ink hover:bg-ink hover:!text-paper inline-flex items-center gap-2 border px-4 py-2.5 transition-colors"
+            >
+              <Download size={13} strokeWidth={2} aria-hidden />
+              {ts('resumeDownload')}
+            </a>
+            <a
+              href={cvFiles.full[l]}
+              download
+              className="label border-rule hover:border-ink-3 hover:text-ink inline-flex items-center gap-2 border px-4 py-2.5 transition-colors"
+            >
+              <Download size={13} strokeWidth={2} aria-hidden />
+              {ts('resumeDownloadFull')}
+            </a>
+          </div>
         </div>
       </header>
 

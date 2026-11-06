@@ -70,8 +70,26 @@ export const profile = {
     vi: 'Sống và làm việc tại Việt Nam, tôi là một nghiên cứu viên và kỹ sư AI với niềm đam mê mạnh mẽ dành cho trí tuệ nhân tạo và các công nghệ dựa trên dữ liệu. Nền tảng học thuật về khoa học máy tính cùng kinh nghiệm thực chiến qua các dự án học máy, học sâu, xử lý ngôn ngữ tự nhiên và công nghệ tài chính đã cho tôi cả chiều sâu lý thuyết lẫn kỹ năng triển khai. Tôi đã làm việc với những bài toán trải rộng từ nhận dạng ảnh, phát hiện gian lận cho tới xây dựng chatbot thông minh và hệ thống thời gian thực. Hành trình đó mang lại cho tôi kinh nghiệm quý giá về phân tích dữ liệu, lập trình và giải quyết vấn đề. Tôi luôn được thôi thúc bởi mong muốn tạo ra những giải pháp AI không chỉ tiến bộ về mặt công nghệ mà còn tạo tác động thật trong đời sống. Đổi mới, học hỏi không ngừng và mở rộng giới hạn của những gì AI có thể làm là cốt lõi trong công việc của tôi.',
     fr: 'Basé au Vietnam, je suis chercheur et ingénieur en intelligence artificielle, passionné par les technologies guidées par les données. Mon parcours académique en informatique et mon expérience pratique en apprentissage automatique, deep learning, traitement du langage naturel et fintech m’ont permis d’acquérir une solide rigueur théorique et opérationnelle. J’ai mené des projets variés allant de la vision par ordinateur et la détection de fraudes aux agents conversationnels et systèmes temps réel. Mon objectif est de bâtir des solutions d’IA créant un impact mesurable et durable.',
   } satisfies Localized,
-  cvPath: '/Dinh-Khai-Nguyen-CV.pdf',
 } as const;
+
+/**
+ * The PDF CVs, built from cv/ by `pnpm cv` (scripts/build-cv.ts). The one-page
+ * CV is curated by hand; the full one is generated from this file, the
+ * achievements and the project frontmatter. There is no French CV, so a French
+ * reader is offered the English one, and the link says so.
+ */
+export const cvFiles = {
+  short: {
+    en: '/cv/Nguyen-Dinh-Khai-CV-en.pdf',
+    vi: '/cv/Nguyen-Dinh-Khai-CV-vi.pdf',
+    fr: '/cv/Nguyen-Dinh-Khai-CV-en.pdf',
+  },
+  full: {
+    en: '/cv/Nguyen-Dinh-Khai-CV-en-full.pdf',
+    vi: '/cv/Nguyen-Dinh-Khai-CV-vi-full.pdf',
+    fr: '/cv/Nguyen-Dinh-Khai-CV-en-full.pdf',
+  },
+} as const satisfies Record<'short' | 'full', Localized>;
 
 export const socials: readonly Social[] = [
   { label: 'GitHub', href: 'https://github.com/ngwkhai', handle: 'ngwkhai', primary: true },

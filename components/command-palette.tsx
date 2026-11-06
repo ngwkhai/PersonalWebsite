@@ -9,7 +9,8 @@ import { LANGUAGES } from './language-toggle';
 import { PALETTE_OPEN, openChat } from '@/lib/ui-events';
 import { useScrollLock } from '@/lib/scroll-lock';
 import { stripDiacritics } from '@/lib/utils';
-import { profile } from '@/content/cv';
+import { cvFiles } from '@/content/cv';
+import type { AppLocale } from '@/i18n/routing';
 import type { ChatProject } from './chat/types';
 
 /**
@@ -168,7 +169,13 @@ export function CommandPalette({ projects }: { projects: readonly ChatProject[] 
                   <Command.Item
                     value="cv"
                     onSelect={() =>
-                      run(() => window.open(profile.cvPath, '_blank', 'noopener,noreferrer'))
+                      run(() =>
+                        window.open(
+                          cvFiles.short[locale as AppLocale],
+                          '_blank',
+                          'noopener,noreferrer',
+                        ),
+                      )
                     }
                     className="palette-item"
                   >

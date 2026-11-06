@@ -29,6 +29,7 @@ Everything except the AI features works without any keys.
 | `pnpm knowledge` | Rebuilds `lib/ai/knowledge.json`                             |
 | `pnpm screens`   | Photographs the live demos into `assets/screens/`            |
 | `pnpm covers`    | Builds every project cover from `assets/` into `public/img/` |
+| `pnpm cv`        | Builds the four PDF CVs from `cv/` into `public/cv/` (Typst) |
 
 ## How it fits together
 
@@ -56,6 +57,27 @@ agent indexed them, it cited those lines as if he had written them. Now the
 agent indexes exactly what the page shows, the seven legacy projects' lines are
 locked to the original site by `content/__tests__/fidelity.test.ts`, and
 anything longer belongs in `content/writing/`, written by him.
+
+### The PDF CVs
+
+`pnpm cv` builds four PDFs into `public/cv/` with [Typst](https://typst.app)
+(`brew install typst`): a one-page and a full CV, in English and Vietnamese.
+French readers are offered the English ones.
+
+- `cv/en.typ` and `cv/vi.typ` are the one-page CVs, curated by hand, because
+  choosing what fits on a page is an editorial call. Every line in them comes
+  from `content/`; the build fails if either runs onto a second page.
+- `cv/full.typ` lays out everything the website says. `scripts/build-cv.ts`
+  exports `content/cv.ts`, the achievements and every project's frontmatter
+  to `cv/data/`, so the full CVs cannot drift from the site.
+- `cv/template.typ` keeps the layout of the original one-page CV. The fonts
+  (Tinos, metric-compatible with Times New Roman, with full Vietnamese) are
+  bundled in `cv/fonts/` and system fonts are ignored, so every machine
+  produces the same PDF.
+
+The build records a fingerprint of its inputs in `cv/inputs.sha256`, and
+`content/__tests__/cv-pdf.test.ts` fails when the CV data or a project has
+changed since the last `pnpm cv`.
 
 ## The agent
 

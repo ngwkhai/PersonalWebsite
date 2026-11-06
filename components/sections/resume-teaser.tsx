@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ArrowRight, Download } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { profile, education, experience, skills } from '@/content/cv';
+import { cvFiles, education, experience, skills } from '@/content/cv';
 import { achievements } from '@/content/achievements';
 import { getProjects } from '@/lib/content';
 import type { AppLocale } from '@/i18n/routing';
@@ -47,7 +47,7 @@ export async function ResumeTeaser() {
               <ArrowRight size={13} strokeWidth={2} aria-hidden />
             </Link>
             <a
-              href={profile.cvPath}
+              href={cvFiles.short[locale]}
               download
               className="label border-rule hover:border-ink-3 hover:text-ink inline-flex items-center gap-2 border px-4 py-2.5 transition-colors"
             >
