@@ -16,7 +16,11 @@ export async function ResumeTeaser() {
     { value: getProjects(locale).length, label: t('projects') },
     { value: skills.reduce((total, group) => total + group.items.length, 0), label: t('skills') },
     { value: achievements.length, label: t('achievements') },
-    { value: education.length + experience.length, label: t('experience') },
+    // Places, not roles: several roles at one company count as one employer.
+    {
+      value: new Set([...education, ...experience].map((item) => item.organisation)).size,
+      label: t('experience'),
+    },
   ];
 
   return (

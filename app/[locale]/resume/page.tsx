@@ -117,14 +117,14 @@ export default async function ResumePage({ params }: { params: Promise<{ locale:
       {experience.length > 0 && (
         <Block title={ts('experience')}>
           {experience.map((item) => (
-            <Role key={item.organisation} item={item} locale={l} />
+            <Role key={`${item.organisation}-${item.start}`} item={item} locale={l} />
           ))}
         </Block>
       )}
 
       <Block title={ts('education')}>
         {education.map((item) => (
-          <Role key={item.organisation} item={item} locale={l} />
+          <Role key={`${item.organisation}-${item.start}`} item={item} locale={l} />
         ))}
       </Block>
 
@@ -183,7 +183,7 @@ export default async function ResumePage({ params }: { params: Promise<{ locale:
 
       <Block title={ts('leadership')}>
         {leadership.map((item) => (
-          <Role key={item.organisation} item={item} locale={l} />
+          <Role key={`${item.organisation}-${item.start}`} item={item} locale={l} />
         ))}
       </Block>
     </article>

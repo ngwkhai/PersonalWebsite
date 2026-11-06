@@ -31,7 +31,11 @@ export async function Experience() {
               <h3 className="label !text-teal">{ts(group.key)}</h3>
               <ul className="mt-3">
                 {group.items.map((item) => (
-                  <InstitutionEntry key={item.organisation} item={item} locale={locale} />
+                  <InstitutionEntry
+                    key={`${item.organisation}-${item.start}`}
+                    item={item}
+                    locale={locale}
+                  />
                 ))}
               </ul>
             </div>
