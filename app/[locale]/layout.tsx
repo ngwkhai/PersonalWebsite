@@ -10,6 +10,7 @@ import { profile } from '@/content/cv';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SmoothScroll } from '@/components/motion/smooth-scroll';
+import { LocaleScrollRestorer } from '@/components/motion/locale-scroll-restorer';
 import { ThemeScript } from '@/components/theme-script';
 import { CommandPalette } from '@/components/command-palette';
 import { ChatDock } from '@/components/chat/chat-dock';
@@ -124,6 +125,7 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider>
           <SmoothScroll />
+          <LocaleScrollRestorer />
           <a
             href="#main"
             className="focus:bg-ink focus:text-paper sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-4 focus:py-2"

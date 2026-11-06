@@ -6,6 +6,7 @@ import { ChevronDown, Check, Globe } from 'lucide-react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { type AppLocale } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
+import { rememberPlace } from '@/lib/locale-scroll';
 
 interface LangOption {
   locale: AppLocale;
@@ -97,8 +98,11 @@ export function LanguageToggle({
     openedByHover.current = false;
     setOpen(false);
     if (locale === active) return;
+    // Stay on the same page and in the same place: the new locale's page
+    // restores the reader's position (components/motion/locale-scroll-restorer).
+    rememberPlace(pathname);
     startTransition(() => {
-      router.replace(pathname, { locale });
+      router.replace(pathname, { locale, scroll: false });
     });
   };
 

@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Command } from 'cmdk';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRouter } from '@/i18n/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { useTheme } from './theme-toggle';
 import { LANGUAGES } from './language-toggle';
 import { PALETTE_OPEN, openChat } from '@/lib/ui-events';
 import { useScrollLock } from '@/lib/scroll-lock';
 import { stripDiacritics } from '@/lib/utils';
 import { cvFiles } from '@/content/cv';
+import { rememberPlace } from '@/lib/locale-scroll';
 import type { AppLocale } from '@/i18n/routing';
 import type { ChatProject } from './chat/types';
 
@@ -22,6 +23,7 @@ export function CommandPalette({ projects }: { projects: readonly ChatProject[] 
   const tn = useTranslations('nav');
   const ts = useTranslations('theme');
   const router = useRouter();
+  const pathname = usePathname();
   const locale = useLocale();
   const { setTheme } = useTheme();
 
@@ -199,7 +201,12 @@ export function CommandPalette({ projects }: { projects: readonly ChatProject[] 
                     <Command.Item
                       key={lang.locale}
                       value={`locale-${lang.locale}`}
-                      onSelect={() => run(() => router.replace('/', { locale: lang.locale }))}
+                      onSelect={() =>
+                        run(() => {
+                          rememberPlace(pathname);
+                          router.replace(pathname, { locale: lang.locale, scroll: false });
+                        })
+                      }
                       className="palette-item"
                     >
                       {lang.label}

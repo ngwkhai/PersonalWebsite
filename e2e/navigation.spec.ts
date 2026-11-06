@@ -2,9 +2,12 @@ import { test, expect } from '@playwright/test';
 import { education, profile } from '../content/cv';
 
 test.describe('navigation', () => {
-  test('redirects the bare root to a locale', async ({ page }) => {
+  test('opens the bare root in English, whatever the browser language', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'vi-VN' });
+    const page = await context.newPage();
     await page.goto('/');
-    await expect(page).toHaveURL(/\/(en|vi|fr)$/);
+    await expect(page).toHaveURL(/\/en$/);
+    await context.close();
   });
 
   test('reaches every homepage section from the pinned nav', async ({ page }) => {
@@ -45,6 +48,31 @@ test.describe('navigation', () => {
     await page.getByRole('menuitem', { name: /Tiếng Việt/ }).click();
     await expect(page).toHaveURL(/\/vi\/projects$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  test('keeps the reader in the same section when switching locale', async ({ page }) => {
+    await page.goto('/en');
+    // Partway into Experience, so the place cannot be held by luck at the top.
+    await page.evaluate(() => {
+      const section = document.getElementById('experience')!;
+      window.scrollTo({ top: section.offsetTop + 200, behavior: 'instant' });
+    });
+    await page.waitForTimeout(300);
+    const toggle = page.getByRole('button', { name: 'Switch language' });
+    if (!(await toggle.isVisible())) {
+      await page.getByRole('button', { name: 'Menu' }).click();
+    }
+    await toggle.click();
+    await page.getByRole('menuitem', { name: /Tiếng Việt/ }).click();
+    await expect(page).toHaveURL(/\/vi$/);
+    await page.waitForTimeout(500);
+    // The Experience section still spans the top of the viewport.
+    const rect = await page.evaluate(() => {
+      const box = document.getElementById('experience')!.getBoundingClientRect();
+      return { top: box.top, bottom: box.bottom };
+    });
+    expect(rect.top).toBeLessThan(120);
+    expect(rect.bottom).toBeGreaterThan(120);
   });
 
   test('opens a case study and shows its headline metric', async ({ page }) => {
