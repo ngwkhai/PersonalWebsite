@@ -4,6 +4,7 @@ import { knowledgeMeta } from '@/lib/ai/retrieval';
 import { MODELS } from '@/lib/ai/models';
 import { allProjects } from '@/lib/content';
 import { routing, type AppLocale } from '@/i18n/routing';
+import { localeAlternates } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -16,7 +17,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'footer' });
-  return { title: t('colophon') };
+  return { title: t('colophon'), alternates: localeAlternates(locale, '/colophon') };
 }
 
 /**

@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { MDXContent } from '@/components/mdx';
-import { getPost, allWriting } from '@/lib/content';
+import { getPost, allWriting, postLocales } from '@/lib/content';
 import { routing, type AppLocale } from '@/i18n/routing';
+import { localeAlternates } from '@/lib/metadata';
 
 export function generateStaticParams() {
   const slugs = [...new Set(allWriting.map((p) => p.slug))];
@@ -21,14 +22,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.summary,
-    alternates: {
-      canonical: `/${locale}/writing/${slug}`,
-      languages: {
-        en: `/en/writing/${slug}`,
-        vi: `/vi/writing/${slug}`,
-        fr: `/fr/writing/${slug}`,
-      },
-    },
+    alternates: localeAlternates(locale, `/writing/${slug}`, postLocales(slug)),
   };
 }
 
@@ -44,7 +38,10 @@ export default async function PostPage({
   if (!post) notFound();
 
   return (
-    <article className="shell pt-32 pb-[var(--space-section)] sm:pt-40">
+    <article
+      lang={post.locale !== locale ? post.locale : undefined}
+      className="shell pt-32 pb-[var(--space-section)] sm:pt-40"
+    >
       <div className="rail-grid">
         <time dateTime={post.date} className="label tabular-nums">
           {post.date}

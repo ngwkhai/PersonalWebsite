@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ProjectList } from '@/components/sections/project-card';
 import { getProjects, groupProjects } from '@/lib/content';
 import { routing, type AppLocale } from '@/i18n/routing';
+import { localeAlternates } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -15,7 +16,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'nav' });
-  return { title: t('projects') };
+  return { title: t('projects'), alternates: localeAlternates(locale, '/projects') };
 }
 
 export default async function WorkPage({ params }: { params: Promise<{ locale: string }> }) {

@@ -7,8 +7,9 @@ import { Link } from '@/i18n/navigation';
 import { MDXContent } from '@/components/mdx';
 import { MetricStrip } from '@/components/sections/metric-strip';
 import { ExplainAtDepth } from '@/components/explain-at-depth';
-import { allProjectParams, getProject, getNextProject } from '@/lib/content';
+import { allProjectParams, getProject, getNextProject, projectLocales } from '@/lib/content';
 import type { AppLocale } from '@/i18n/routing';
+import { localeAlternates } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return allProjectParams();
@@ -26,14 +27,9 @@ export async function generateMetadata({
   return {
     title: project.title,
     description: project.summary,
-    alternates: {
-      canonical: `/${locale}/projects/${slug}`,
-      languages: {
-        en: `/en/projects/${slug}`,
-        vi: `/vi/projects/${slug}`,
-        fr: `/fr/projects/${slug}`,
-      },
-    },
+    // A locale without its own translation serves the English text, so it
+    // canonicalises to /en and is left out of hreflang.
+    alternates: localeAlternates(locale, `/projects/${slug}`, projectLocales(slug)),
     openGraph: {
       type: 'article',
       title: project.title,
@@ -57,6 +53,11 @@ export default async function ProjectPage({
 
   const t = await getTranslations('project');
   const next = getNextProject(l, slug);
+
+  // Untranslated case studies fall back to English while the labels around
+  // them stay in the reader's language. Marking the project's own text with
+  // its real language keeps a screen reader from voicing English in French.
+  const textLang = project.locale !== l ? project.locale : undefined;
 
   // A live demo gets its own button beside the claim, so it is not repeated
   // here — on a phone this rail stacks below every point, two screens down.
@@ -85,7 +86,9 @@ export default async function ProjectPage({
           </div>
           <div>
             <p className="label">{t('role')}</p>
-            <p className="text-ink-2 text-[0.85rem] leading-relaxed">{project.role}</p>
+            <p lang={textLang} className="text-ink-2 text-[0.85rem] leading-relaxed">
+              {project.role}
+            </p>
           </div>
           <div>
             <p className="label">{t('stack')}</p>
@@ -117,11 +120,18 @@ export default async function ProjectPage({
         </div>
 
         <div className="order-1 sm:order-2">
-          <p className="label !text-teal">{project.kicker}</p>
-          <h1 className="font-display text-h1 text-ink mt-3 max-w-4xl leading-[1.03]">
+          <p lang={textLang} className="label !text-teal">
+            {project.kicker}
+          </p>
+          <h1
+            lang={textLang}
+            className="font-display text-h1 text-ink mt-3 max-w-4xl leading-[1.03]"
+          >
             {project.title}
           </h1>
-          <p className="text-ink-2 mt-6 max-w-2xl text-lg leading-relaxed">{project.summary}</p>
+          <p lang={textLang} className="text-ink-2 mt-6 max-w-2xl text-lg leading-relaxed">
+            {project.summary}
+          </p>
           {liveDemo && (
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
               <a
@@ -139,7 +149,10 @@ export default async function ProjectPage({
                   {new URL(liveDemo).host}
                 </p>
                 {project.demoNote && (
-                  <p className="text-ink-3 mt-0.5 max-w-[52ch] text-[0.85rem] leading-snug">
+                  <p
+                    lang={textLang}
+                    className="text-ink-3 mt-0.5 max-w-[52ch] text-[0.85rem] leading-snug"
+                  >
                     {project.demoNote}
                   </p>
                 )}
@@ -147,7 +160,7 @@ export default async function ProjectPage({
             </div>
           )}
           {project.points.length > 0 && (
-            <ul className="border-rule mt-8 space-y-3 border-l-2 pl-5">
+            <ul lang={textLang} className="border-rule mt-8 space-y-3 border-l-2 pl-5">
               {project.points.map((point) => (
                 <li key={point} className="text-ink-2 max-w-[68ch] text-[0.95rem] leading-relaxed">
                   {point}
@@ -173,11 +186,11 @@ export default async function ProjectPage({
         />
       </div>
 
-      <MetricStrip metrics={project.metrics} />
+      <MetricStrip metrics={project.metrics} lang={textLang} />
 
       <div className="rail-grid mt-4">
         <div aria-hidden />
-        <div className="prose-notebook">
+        <div lang={textLang} className="prose-notebook">
           <MDXContent code={project.body} />
         </div>
       </div>
@@ -186,7 +199,10 @@ export default async function ProjectPage({
         <nav className="border-rule mt-28 border-t pt-8">
           <Link href={`/projects/${next.slug}`} className="rail-grid group">
             <span className="label">{t('next')}</span>
-            <span className="font-display text-h3 text-ink group-hover:text-indigo flex items-center gap-3 transition-colors">
+            <span
+              lang={next.locale !== l ? next.locale : undefined}
+              className="font-display text-h3 text-ink group-hover:text-indigo flex items-center gap-3 transition-colors"
+            >
               {next.title}
               <ArrowRight
                 size={18}

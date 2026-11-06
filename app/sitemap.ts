@@ -1,17 +1,26 @@
 import type { MetadataRoute } from 'next';
-import { allProjects, allWriting } from '@/lib/content';
-import { locales } from '@/i18n/routing';
+import { allProjects, allWriting, postLocales, projectLocales } from '@/lib/content';
+import { locales, type AppLocale } from '@/i18n/routing';
 
 import { SITE_URL } from '@/lib/site';
 
+/**
+ * Lists only pages whose text exists in the locale they are served under. A
+ * locale that falls back to English canonicalises to /en (see lib/metadata.ts),
+ * so listing it here, or naming it as an alternate, would contradict that.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const alternates = (path: string) => ({
+  const alternates = (path: string, available: readonly AppLocale[] = locales) => ({
     languages: Object.fromEntries(
-      locales.map((locale) => [locale, `${SITE_URL}/${locale}${path}`]),
+      available.map((locale) => [locale, `${SITE_URL}/${locale}${path}`]),
     ),
   });
 
-  const staticPaths = ['', '/projects', '/writing', '/resume', '/colophon'];
+  const posts = allWriting.filter((post) => !post.draft);
+
+  // /match is noindex and disallowed; /writing is left out until it has a post.
+  const staticPaths = ['', '/projects', '/resume', '/colophon'];
+  if (posts.length > 0) staticPaths.push('/writing');
 
   return [
     ...locales.flatMap((locale) =>
@@ -28,15 +37,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: 'yearly' as const,
       priority: 0.8,
-      alternates: alternates(`/projects/${project.slug}`),
+      alternates: alternates(`/projects/${project.slug}`, projectLocales(project.slug)),
     })),
-    ...allWriting
-      .filter((post) => !post.draft)
-      .map((post) => ({
-        url: `${SITE_URL}${post.permalink}`,
-        lastModified: new Date(post.date),
-        changeFrequency: 'yearly' as const,
-        priority: 0.6,
-      })),
+    ...posts.map((post) => ({
+      url: `${SITE_URL}${post.permalink}`,
+      lastModified: new Date(post.date),
+      changeFrequency: 'yearly' as const,
+      priority: 0.6,
+      alternates: alternates(`/writing/${post.slug}`, postLocales(post.slug)),
+    })),
   ];
 }

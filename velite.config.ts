@@ -6,7 +6,11 @@ import { defineConfig, defineCollection, s } from 'velite';
  * that must not drift between translations — metrics, links, dates — is
  * duplicated in frontmatter and asserted equal by scripts/build-knowledge.ts.
  */
-const localeFromPath = (path: string): 'en' | 'vi' => (path.includes('/vi/') ? 'vi' : 'en');
+const localeFromPath = (path: string): 'en' | 'vi' | 'fr' => {
+  const match = /\/(en|vi|fr)\//.exec(path);
+  if (!match) throw new Error(`${path}: content must sit under en/, vi/ or fr/`);
+  return match[1] as 'en' | 'vi' | 'fr';
+};
 
 const metric = s.object({
   label: s.string(),

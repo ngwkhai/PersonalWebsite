@@ -4,11 +4,21 @@ import type { Project } from '@/lib/content';
  * The result, given the weight the result deserves. A case study without its
  * numbers above the fold is a blog post; this is the difference.
  */
-export function MetricStrip({ metrics }: { metrics: Project['metrics'] }) {
+export function MetricStrip({
+  metrics,
+  lang,
+}: {
+  metrics: Project['metrics'];
+  /** Set when the labels fall back to another locale's text. */
+  lang?: string;
+}) {
   if (metrics.length === 0) return null;
 
   return (
-    <dl className="border-rule mt-14 grid gap-x-10 gap-y-8 border-y py-8 sm:grid-cols-3">
+    <dl
+      lang={lang}
+      className="border-rule mt-14 grid gap-x-10 gap-y-8 border-y py-8 sm:grid-cols-3"
+    >
       {metrics.map((metric, index) => (
         <div key={metric.label}>
           <dt className="label">{metric.label}</dt>

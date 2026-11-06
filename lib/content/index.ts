@@ -67,5 +67,22 @@ export function getPost(locale: AppLocale, slug: string): Post | undefined {
   );
 }
 
-/** Both locales, for the knowledge index and the sitemap. */
+/**
+ * The locales a project is written in. A locale missing here still serves the
+ * page, in English — so it is not a translation for hreflang or the sitemap.
+ */
+export function projectLocales(slug: string): AppLocale[] {
+  return routing.locales.filter((locale) =>
+    allProjects.some((p) => p.slug === slug && p.locale === locale),
+  );
+}
+
+/** The locales a published post is written in. */
+export function postLocales(slug: string): AppLocale[] {
+  return routing.locales.filter((locale) =>
+    allWriting.some((p) => p.slug === slug && p.locale === locale && !p.draft),
+  );
+}
+
+/** Every locale's content, for the knowledge index and the sitemap. */
 export { allProjects, allWriting };

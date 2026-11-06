@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { getPosts } from '@/lib/content';
 import { routing, type AppLocale } from '@/i18n/routing';
+import { localeAlternates } from '@/lib/metadata';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -15,7 +16,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'sections' });
-  return { title: t('writing') };
+  return {
+    title: t('writing'),
+    alternates: localeAlternates(locale, '/writing'),
+    // An index with nothing in it is a thin page; keep it out of search until
+    // the first post is published. The sitemap leaves it out on the same rule.
+    ...(getPosts(locale as AppLocale).length === 0 && { robots: { index: false } }),
+  };
 }
 
 export default async function WritingPage({ params }: { params: Promise<{ locale: string }> }) {

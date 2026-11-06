@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Fraunces, Be_Vietnam_Pro, IBM_Plex_Mono } from 'next/font/google';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/site';
+import { localeAlternates } from '@/lib/metadata';
 import { profile } from '@/content/cv';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
@@ -72,10 +73,7 @@ export async function generateMetadata({
     },
     // His own first sentence, rather than a line written for him.
     description: summary,
-    alternates: {
-      canonical: `/${locale}`,
-      languages: { en: '/en', vi: '/vi', fr: '/fr', 'x-default': '/en' },
-    },
+    alternates: localeAlternates(locale, ''),
     openGraph: {
       type: 'website',
       locale: locale === 'vi' ? 'vi_VN' : locale === 'fr' ? 'fr_FR' : 'en_US',
