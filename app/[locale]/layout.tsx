@@ -16,7 +16,6 @@ import { ChatDock } from '@/components/chat/chat-dock';
 import { ChatFab } from '@/components/chat/chat-fab';
 import { getProjects } from '@/lib/content';
 import { JsonLd } from '@/components/json-ld';
-import { CrawlingPets } from '@/components/motion/crawling-pets';
 import '../globals.css';
 
 const display = Fraunces({
@@ -125,7 +124,6 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider>
           <SmoothScroll />
-          <CrawlingPets />
           <a
             href="#main"
             className="focus:bg-ink focus:text-paper sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:px-4 focus:py-2"

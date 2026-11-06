@@ -35,7 +35,7 @@ Everything except the AI features works without any keys.
 ```
 content/cv.ts            Single source of truth for facts about Khai
 content/achievements.ts  Awards and credentials — add yours here
-content/projects/        28 case studies, 14 projects × 2 locales
+content/projects/        14 projects in en and vi; fr falls back to en
         ↓
 lib/ai/knowledge.json    Built by scripts/build-knowledge.ts
         ↓
@@ -46,10 +46,22 @@ app/api/chat             The agent, with tools
 so a fact is edited in exactly one place. **If it is not in `content/`, the
 agent will not claim it** — that is the point.
 
+### A case study is its frontmatter
+
+A project page shows a summary, Khai's own description lines (`points`), the
+headline numbers, role, stack and links — and nothing else. There is no prose
+body. The bodies were rewritten past what he could vouch for (a "first
+large-scale dataset" had become "the largest corpus built"), and because the
+agent indexed them, it cited those lines as if he had written them. Now the
+agent indexes exactly what the page shows, the seven legacy projects' lines are
+locked to the original site by `content/__tests__/fidelity.test.ts`, and
+anything longer belongs in `content/writing/`, written by him.
+
 ## The agent
 
 Four tools. `searchKnowledge` runs hybrid retrieval (BM25 and embeddings, fused
-with reciprocal rank fusion) over about 200 passages. `navigateTo` executes in the
+with reciprocal rank fusion) over 70 passages: per project, a summary and its
+description lines. `navigateTo` executes in the
 browser and really moves the page. `showProject` streams a project card into the
 conversation. `githubActivity` reads live repository data.
 
@@ -63,7 +75,9 @@ The coverage floor has two settings, because a typed question and a pasted
 document are not the same shape. A job posting dilutes its technical terms with
 company prose, and at the query floor of 0.40 the lexical half switched itself
 off depending on how much of that prose a recruiter had written. Documents get
-0.25, which still refuses a pastry-chef posting. Both numbers are measured.
+0.20, and for a document it gates both halves: no cosine floor separates
+postings any more, because a pastry-chef posting lands on the pottery shop's
+case study by trade. Both numbers are measured.
 
 ### Spend control
 
@@ -77,8 +91,8 @@ off depending on how much of that prose a recruiter had written. Documents get
 | Repeat analyses replayed from cache, unmetered        | `lib/ai/match.ts`        |
 
 Model routing keeps the bill small: `gpt-5.6-terra` for chat, `gpt-5.6-sol` only
-for job-description analysis, `gpt-5.6-luna` for summary rewrites and for
-reading requirements out of a posting.
+for job-description analysis, `gpt-5.6-luna` for reading requirements out of a
+posting.
 
 Handing the frontier model a requirement list rather than the raw posting pays
 for the extraction call several times over: the analysis prompt carries the

@@ -47,7 +47,7 @@ interface RawProject {
   year: number;
   role: string;
   stack: string[];
-  raw: string;
+  points: string[];
   repo?: string;
   demo?: string;
   paper?: string;
@@ -58,8 +58,11 @@ interface RawPost {
   locale: string;
   slug: string;
   title: string;
+  draft: boolean;
   raw: string;
 }
+
+const inCorpus = (item: { locale: string }) => LOCALES.includes(item.locale as CorpusLocale);
 
 const id = (parts: string[]) =>
   createHash('sha1').update(parts.join('|')).digest('hex').slice(0, 12);
@@ -73,9 +76,9 @@ function chunk(partial: Omit<Chunk, 'id' | 'tokens'> & { id?: string }): Chunk {
 }
 
 /**
- * Splits a case study on its `## ` headings. Heading-level chunks keep a
- * complete argument together, which matters more than uniform chunk size when
- * the corpus is prose written to be read.
+ * Splits a post on its `## ` headings. Heading-level chunks keep a complete
+ * argument together, which matters more than uniform chunk size when the
+ * corpus is prose written to be read.
  */
 function splitByHeading(markdown: string): { heading: string; body: string }[] {
   const withoutFrontmatter = markdown.replace(/^---\n[\s\S]*?\n---\n/, '');
@@ -122,11 +125,19 @@ function projectChunks(project: RawProject): Chunk[] {
     chunk({ locale, kind: 'project', title: project.title, section: 'Summary', url, text: facts }),
   );
 
-  for (const { heading, body } of splitByHeading(project.raw)) {
-    chunks.push(
-      chunk({ locale, kind: 'project', title: project.title, section: heading, url, text: body }),
-    );
-  }
+  // What he did, in his own lines. This is the evidence the agent and the job
+  // matcher argue from, so it is exactly what the page shows and nothing more:
+  // case studies have no prose body for a rewrite to inflate.
+  chunks.push(
+    chunk({
+      locale,
+      kind: 'project',
+      title: project.title,
+      section: 'What I did',
+      url,
+      text: project.points.join('\n'),
+    }),
+  );
   return chunks;
 }
 
@@ -192,8 +203,12 @@ function profileChunks(locale: CorpusLocale): Chunk[] {
 async function main() {
   const chunks: Chunk[] = [
     ...LOCALES.flatMap(profileChunks),
-    ...(projectsJson as RawProject[]).flatMap(projectChunks),
-    ...(writingJson as RawPost[]).flatMap(postChunks),
+    // Only the corpus locales: a French translation is served from its own page
+    // but searched through the English corpus (see corpusFor in retrieval).
+    ...(projectsJson as RawProject[]).filter(inCorpus).flatMap(projectChunks),
+    ...(writingJson as RawPost[])
+      .filter((post) => inCorpus(post) && !post.draft)
+      .flatMap(postChunks),
   ];
 
   // BM25 statistics, computed once here so the request path does no counting.

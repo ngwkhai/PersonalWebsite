@@ -21,24 +21,29 @@ const RRF_K = 60;
  * is exactly how a grounded agent starts confabulating. BM25 has no such
  * problem — an unmatched term simply scores zero.
  *
- * Measured against this corpus with text-embedding-3-small:
+ * Measured against this corpus with text-embedding-3-small, re-measured in
+ * November 2026 after the case studies were cut to their frontmatter:
  *
- *   off-topic and nonsense queries  top similarity 0.149 - 0.151
- *   on-topic queries                top similarity 0.233 - 0.430
+ *   off-topic and nonsense queries  top similarity 0.144 - 0.169
+ *   on-topic queries                top similarity 0.311 - 0.607
  *
- * 0.20 sits in that gap. Re-measure if the embedding model changes; the
+ * 0.20 sits in that gap. (A question about hiking near Da Lat scores 0.238,
+ * against the profile's "Hanoi, Vietnam" — it reaches the profile and nothing
+ * else, which is harmless.) Re-measure if the embedding model changes; the
  * absolute scale is model-specific and this number does not transfer.
  *
- * A pasted document needs its own floor, and a higher one. A long text has far
- * more surface to match on, so everything scores higher and 0.20 stops
- * separating anything — at that floor a pastry-chef posting still retrieved
- * five machine-learning passages. Measured on this corpus, top similarity per
- * document:
+ * A pasted document needs its own floor, and a higher one: a long text has far
+ * more surface to match on, so everything scores higher. But no cosine floor
+ * separates postings on this corpus any more. Two of the case studies are for
+ * a pottery shop and a clinic, and a posting from the same trade lands on them
+ * by subject, not by skill:
  *
- *   off-topic postings   pastry chef 0.245, ICU nurse 0.231
- *   on-topic postings    data analyst 0.347, ML platform 0.493
+ *   off-topic postings   pastry chef 0.372 (Bacera), ICU nurse 0.296 (Flow Center)
+ *   on-topic postings    data analyst 0.387, ML platform 0.493
  *
- * 0.28 sits in that gap.
+ * So a document is gated on lexical coverage first (see MIN_COVERAGE and
+ * retrieveMany), which still separates them cleanly, and 0.28 only trims the
+ * weak tail of a posting that has passed.
  */
 const MIN_SIMILARITY: Record<RetrievalMode, number> = { query: 0.2, document: 0.28 };
 
@@ -66,15 +71,18 @@ export type RetrievalMode = 'query' | 'document';
  * opportunity employer", "competitive salary", "fast-growing" — so the ratio
  * falls without the posting becoming any less about the material. At 0.4 the
  * lexical half switched itself off depending on how much PR prose a recruiter
- * had written, which is not a signal about anything. Measured on this corpus:
+ * had written, which is not a signal about anything. Measured on this corpus
+ * in November 2026:
  *
- *   off-topic postings   pastry chef 0.167, ICU nurse 0.200, paralegal 0.214
- *   on-topic postings    data analyst 0.301, fintech ML 0.400, terse ML 0.769
+ *   off-topic postings   pastry chef 0.086, ICU nurse 0.130
+ *   on-topic postings    ML platform 0.272, data analyst 0.293
  *
- * 0.25 sits in that gap. Re-measure when the corpus grows; both numbers move
- * with the size of the df map.
+ * 0.20 sits in the middle of that gap. It was 0.25 against the longer corpus,
+ * which would now leave the data analyst posting a margin of 0.04. For a
+ * document this floor gates both halves, not only BM25 — see above. Re-measure
+ * when the corpus changes; both numbers move with the size of the df map.
  */
-const MIN_COVERAGE: Record<RetrievalMode, number> = { query: 0.4, document: 0.25 };
+const MIN_COVERAGE: Record<RetrievalMode, number> = { query: 0.4, document: 0.2 };
 
 /**
  * How deep into any one ranking the round-robin reaches before moving on.
@@ -211,7 +219,12 @@ export async function retrieveMany(
   queries: readonly string[],
   { locale, limit = 6, mode = 'query' }: RetrieveOptions,
 ): Promise<Retrieved[]> {
-  const unique = [...new Set(queries.map((query) => query.trim()).filter(Boolean))];
+  const trimmed = [...new Set(queries.map((query) => query.trim()).filter(Boolean))];
+  // A pasted document has to be about the material in its own words before
+  // either half searches it: embeddings match a bakery posting to a pottery
+  // shop by trade, which is not evidence of anything a recruiter asked for.
+  const unique =
+    mode === 'document' ? trimmed.filter((query) => coverageOf(query, mode).passes) : trimmed;
   if (unique.length === 0) return [];
 
   const corpus = corpusFor(locale);

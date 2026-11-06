@@ -20,7 +20,9 @@ const hit = (id: string, url: string, chars: number): Retrieved => ({
 
 describe('buildEvidence', () => {
   it('never hands the model more chunks than the budget allows', () => {
-    const hits = Array.from({ length: 30 }, (_, index) => hit(`c${index}`, `/en/projects/p${index}`, 100));
+    const hits = Array.from({ length: 30 }, (_, index) =>
+      hit(`c${index}`, `/en/projects/p${index}`, 100),
+    );
     expect(buildEvidence(hits).urls).toHaveLength(EVIDENCE_CHUNKS);
   });
 
@@ -40,7 +42,9 @@ describe('buildEvidence', () => {
   });
 
   it('keeps one chunk even when it alone exceeds the budget', () => {
-    expect(buildEvidence([hit('c0', '/en/projects/p0', MAX_EVIDENCE_CHARS * 2)]).urls).toHaveLength(1);
+    expect(buildEvidence([hit('c0', '/en/projects/p0', MAX_EVIDENCE_CHARS * 2)]).urls).toHaveLength(
+      1,
+    );
   });
 
   /** Many sections share one case study URL, and z.enum needs distinct members. */
@@ -101,9 +105,9 @@ describe('matchSchemaFor', () => {
 
   it('dedupes before building the enum, since sections share a URL', () => {
     expect(matchSchemaFor(['/en/a', '/en/a', '/en/b']).safeParse(result).success).toBe(false);
-    expect(matchSchemaFor(['/en/projects/real', '/en/projects/real']).safeParse(result).success).toBe(
-      true,
-    );
+    expect(
+      matchSchemaFor(['/en/projects/real', '/en/projects/real']).safeParse(result).success,
+    ).toBe(true);
   });
 
   it('falls back rather than throwing on an empty enum', () => {

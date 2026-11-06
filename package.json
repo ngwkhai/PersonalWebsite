@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "velite --watch & next dev",
-    "prebuild": "velite --clean && tsx scripts/build-knowledge.ts",
+    "prebuild": "velite --clean --strict && tsx scripts/build-knowledge.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

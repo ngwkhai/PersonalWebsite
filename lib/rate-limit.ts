@@ -32,8 +32,6 @@ export const chatBurstLimit = limiter(10, '10 m', 'rl:chat:burst');
 export const chatDailyLimit = limiter(40, '24 h', 'rl:chat:day');
 /** JD analysis is the expensive path, so it is metered far harder. */
 export const matchLimit = limiter(5, '1 h', 'rl:match');
-/** The cheap rewrite path. */
-export const explainLimit = limiter(20, '1 h', 'rl:explain');
 export const contactLimit = limiter(3, '1 h', 'rl:contact');
 
 export type LimitOutcome = { ok: true } | { ok: false; reason: 'rate' | 'budget' };

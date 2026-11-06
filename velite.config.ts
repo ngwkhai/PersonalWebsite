@@ -12,12 +12,21 @@ const localeFromPath = (path: string): 'en' | 'vi' | 'fr' => {
   return match[1] as 'en' | 'vi' | 'fr';
 };
 
-const metric = s.object({
-  label: s.string(),
-  value: s.string(),
-  /** Optional context shown under the number, e.g. "vs. 74.02 GRU baseline". */
-  note: s.string().optional(),
-});
+/**
+ * Strict, because a metric is written as a YAML flow mapping, where a comma is
+ * a separator: an unquoted `note: 492 frauds in 284,807` parses as a note of
+ * "492 frauds in 284" and a stray key `807`. A loose object dropped the stray
+ * key without a word, and fifteen notes were published cut short that way.
+ * Quote any note with a comma in it.
+ */
+const metric = s
+  .object({
+    label: s.string(),
+    value: s.string(),
+    /** Optional context shown under the number, e.g. "vs. 74.02 GRU baseline". */
+    note: s.string().optional(),
+  })
+  .strict();
 
 const projects = defineCollection({
   name: 'Project',
@@ -52,14 +61,14 @@ const projects = defineCollection({
        * his words about his own work, and the rewrite had compressed them into
        * a one-sentence summary, which read as the detail having disappeared.
        */
-      points: s.array(s.string()).default([]),
+      points: s.array(s.string()).min(1),
       metrics: s.array(metric).default([]),
       /** Rendered as the "Role" line — what Khai personally did. */
       role: s.string(),
       stack: s.array(s.string()),
-      body: s.mdx(),
-      raw: s.raw(),
-      metadata: s.metadata(),
+      // No body. A case study is its frontmatter: every line on the page is a
+      // claim Khai has checked. The prose bodies were rewritten past what he
+      // could vouch for, and the agent cited them as if he had.
     })
     .transform((data, { meta }) => {
       const path = meta.path.replaceAll('\\', '/');

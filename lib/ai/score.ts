@@ -47,7 +47,12 @@ const LEVEL_SET: ReadonlySet<string> = new Set(LEVELS);
 export function isJudged(item: unknown): item is Judged {
   if (typeof item !== 'object' || item === null) return false;
   const { kind, level } = item as { kind?: unknown; level?: unknown };
-  return typeof kind === 'string' && KIND_SET.has(kind) && typeof level === 'string' && LEVEL_SET.has(level);
+  return (
+    typeof kind === 'string' &&
+    KIND_SET.has(kind) &&
+    typeof level === 'string' &&
+    LEVEL_SET.has(level)
+  );
 }
 
 /**

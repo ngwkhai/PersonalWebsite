@@ -4,9 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { MDXContent } from '@/components/mdx';
 import { MetricStrip } from '@/components/sections/metric-strip';
-import { ExplainAtDepth } from '@/components/explain-at-depth';
 import { allProjectParams, getProject, getNextProject, projectLocales } from '@/lib/content';
 import type { AppLocale } from '@/i18n/routing';
 import { localeAlternates } from '@/lib/metadata';
@@ -159,19 +157,21 @@ export default async function ProjectPage({
               </div>
             </div>
           )}
-          {project.points.length > 0 && (
-            <ul lang={textLang} className="border-rule mt-8 space-y-3 border-l-2 pl-5">
-              {project.points.map((point) => (
-                <li key={point} className="text-ink-2 max-w-[68ch] text-[0.95rem] leading-relaxed">
-                  {point}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <ExplainAtDepth slug={project.slug} original={project.summary} />
+          {/* The case study itself: his own lines, each one a claim he has
+              checked. There is deliberately no prose body beneath them. */}
+          <ul lang={textLang} className="border-rule mt-8 space-y-3 border-l-2 pl-5">
+            {project.points.map((point) => (
+              <li key={point} className="text-ink-2 max-w-[68ch] text-[0.95rem] leading-relaxed">
+                {point}
+              </li>
+            ))}
+          </ul>
         </div>
       </header>
+
+      {/* The numbers sit with the lines they prove. With no body below, a
+          full-width picture between the two pushed them a screen apart. */}
+      <MetricStrip metrics={project.metrics} lang={textLang} />
 
       {/* The frame the covers are actually built at, and the same one the
           cards use — so the picture is never cropped a second time here. */}
@@ -186,17 +186,8 @@ export default async function ProjectPage({
         />
       </div>
 
-      <MetricStrip metrics={project.metrics} lang={textLang} />
-
-      <div className="rail-grid mt-4">
-        <div aria-hidden />
-        <div lang={textLang} className="prose-notebook">
-          <MDXContent code={project.body} />
-        </div>
-      </div>
-
       {next && (
-        <nav className="border-rule mt-28 border-t pt-8">
+        <nav className="border-rule mt-20 border-t pt-8">
           <Link href={`/projects/${next.slug}`} className="rail-grid group">
             <span className="label">{t('next')}</span>
             <span

@@ -154,7 +154,9 @@ export function MatchForm() {
                         {item.requirement}
                         <span className="label text-ink-3 ml-2 align-middle">{t(item.kind)}</span>
                       </p>
-                      <p className="text-ink-2 mt-1.5 text-[0.92rem] leading-relaxed">{item.note}</p>
+                      <p className="text-ink-2 mt-1.5 text-[0.92rem] leading-relaxed">
+                        {item.note}
+                      </p>
                       {item.url && (
                         <Link
                           href={item.url.replace(/^\/(en|vi)/, '')}
@@ -187,7 +189,9 @@ export function MatchForm() {
                         {item.requirement}
                         <span className="label text-ink-3 ml-2 align-middle">{t(item.kind)}</span>
                       </p>
-                      <p className="text-ink-2 mt-1.5 text-[0.92rem] leading-relaxed">{item.note}</p>
+                      <p className="text-ink-2 mt-1.5 text-[0.92rem] leading-relaxed">
+                        {item.note}
+                      </p>
                     </div>
                   </li>
                 ))}

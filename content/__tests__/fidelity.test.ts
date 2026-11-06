@@ -98,7 +98,9 @@ describe('fidelity to the previous site', () => {
 
   it('still publishes every metric the previous site did', () => {
     const site = [
-      ...projects.map((p) => `${p.summary} ${p.raw} ${p.metrics.map((m) => m.value).join(' ')}`),
+      ...projects.map(
+        (p) => `${p.summary} ${p.points.join(' ')} ${p.metrics.map((m) => m.value).join(' ')}`,
+      ),
       JSON.stringify([profile, education, experience, leadership]),
     ]
       .join(' ')

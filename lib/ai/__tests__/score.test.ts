@@ -35,7 +35,10 @@ describe('scoreMatch', () => {
    * which is precisely the number a recruiter would call inflated.
    */
   it('caps the score while any must-have is unevidenced', () => {
-    const items = [item('must', 'none'), ...Array.from({ length: 9 }, () => item('nice', 'strong'))];
+    const items = [
+      item('must', 'none'),
+      ...Array.from({ length: 9 }, () => item('nice', 'strong')),
+    ];
     expect(scoreMatch(items)).toBe(74);
   });
 

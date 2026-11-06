@@ -12,7 +12,7 @@ export const openai = createOpenAI({ apiKey: process.env.OPENAI_API_KEY });
  *   sol   — job-description analysis only. Reading a JD against seven case
  *           studies and naming the gaps honestly is the one task here where
  *           frontier reasoning changes the answer.
- *   luna  — summary rewrites and classification. Cheap, fast, sufficient.
+ *   luna  — reading requirements out of a posting. Cheap, fast, sufficient.
  */
 export const MODELS = {
   chat: 'gpt-5.6-terra',

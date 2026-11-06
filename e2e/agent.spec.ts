@@ -95,10 +95,10 @@ opportunity employer.`;
 test.describe('spend guard', () => {
   test.skip(live, 'runs only when the agent is deliberately unable to serve');
 
-  for (const route of ['/api/chat', '/api/match', '/api/explain']) {
+  for (const route of ['/api/chat', '/api/match']) {
     test(`${route} refuses to run unmetered`, async ({ request }) => {
       const response = await request.post(route, {
-        data: { locale: 'en', messages: [], jd: 'x'.repeat(200), slug: 'x', audience: 'engineer' },
+        data: { locale: 'en', messages: [], jd: 'x'.repeat(200) },
       });
       // 503 unconfigured is the point; 400 is acceptable if validation runs
       // first. What must never happen is a 200 with a model call behind it.

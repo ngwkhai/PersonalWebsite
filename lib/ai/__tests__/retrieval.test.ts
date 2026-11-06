@@ -116,18 +116,18 @@ describe('retrieve, document mode', () => {
     // The same postings still fail the stricter floor: this lowered a floor for
     // one caller, it did not lower the floor.
     expect(lexicalCoverage(DATA_ANALYST_JD, 'query').floor).toBe(0.4);
-    expect(lexicalCoverage(DATA_ANALYST_JD, 'document').floor).toBe(0.25);
+    expect(lexicalCoverage(DATA_ANALYST_JD, 'document').floor).toBe(0.2);
     expect(lexicalCoverage('what is the best recipe for sourdough bread', 'query').passes).toBe(
       false,
     );
   });
 
   /**
-   * Both halves have to refuse, and for a document that is not automatic. The
-   * lexical floor throws these out on coverage; the vector half needed its own
-   * document floor, because a long text scores high against everything and at
-   * the query floor of 0.20 a pastry-chef posting still retrieved five machine
-   * learning passages.
+   * Both halves have to refuse, and for a document that is not automatic. A
+   * long text scores high against everything, and no cosine floor holds on
+   * this corpus: the pastry-chef posting sits closer to the pottery shop's case
+   * study than the data analyst posting does to anything. The coverage gate is
+   * what refuses it, for both halves. Runs with embeddings when a key is set.
    */
   it('still refuses a posting the corpus has nothing to say about', async () => {
     for (const jd of [PASTRY_CHEF_JD, ICU_NURSE_JD]) {

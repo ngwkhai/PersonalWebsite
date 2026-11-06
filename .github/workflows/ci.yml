@@ -26,7 +26,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec velite --clean
+      - run: pnpm exec velite --clean --strict
       - run: pnpm knowledge
       - run: pnpm typecheck
       - run: pnpm lint

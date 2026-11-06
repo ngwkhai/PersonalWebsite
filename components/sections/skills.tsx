@@ -50,7 +50,7 @@ export async function Skills() {
             ...project.stack,
             ...project.tags,
             ...project.metrics.map((metric) => metric.label),
-            project.raw,
+            ...project.points,
           ].join(' '),
         ),
       ),

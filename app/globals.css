@@ -669,8 +669,7 @@
   transform: none;
   pointer-events: auto;
 }
-:root[data-chat='open'] .chat-fab,
-:root[data-chat='open'] .crawling-pets {
+:root[data-chat='open'] .chat-fab {
   opacity: 0;
   pointer-events: none;
 }
