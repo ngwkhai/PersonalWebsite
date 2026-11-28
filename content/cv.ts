@@ -148,46 +148,23 @@ export const experience: readonly Institution[] = [
   {
     organisation: 'VinSmart Future',
     role: {
-      en: 'AI Application Engineer',
-      vi: 'Chuyên viên Ứng dụng AI',
-      fr: 'Ingénieur en applications d’IA',
-    },
-    start: '2026-11',
-    end: null,
-    logo: '/img/vinsmart-future-logo.avif',
-    detail: [
-      {
-        en: 'Take on in-depth AI data work and own its quality control, ensuring every dataset meets the required standard before it is put to use.',
-        vi: 'Đảm nhận mảng dữ liệu AI chuyên sâu và chịu trách nhiệm kiểm soát chất lượng dữ liệu, bảo đảm mỗi bộ dữ liệu đều đạt chuẩn trước khi được đưa vào khai thác.',
-        fr: 'Prise en charge approfondie des données d’IA et responsabilité de leur contrôle qualité, afin que chaque jeu de données réponde aux exigences avant son exploitation.',
-      },
-      {
-        en: 'Support the management of a twelve-person team, helping keep its work on schedule and up to standard.',
-        vi: 'Hỗ trợ quản lý đội ngũ 12 thành viên, góp phần giữ vững tiến độ và chất lượng công việc chung của nhóm.',
-        fr: 'Appui à l’encadrement d’une équipe de douze personnes, en veillant au respect des délais et de la qualité du travail.',
-      },
-    ],
-  },
-  {
-    organisation: 'VinSmart Future',
-    role: {
       en: 'Junior AI Application Engineer',
       vi: 'Kỹ sư tập sự Ứng dụng AI',
       fr: 'Ingénieur junior en applications d’IA',
     },
     start: '2026-09',
-    end: '2026-11',
+    end: null,
     logo: '/img/vinsmart-future-logo.avif',
     detail: [
       {
-        en: 'Carried out data quality control, reviewing data against the required standard and making sure it met requirements before it was put to use.',
-        vi: 'Thực hiện kiểm soát chất lượng dữ liệu: rà soát, đối chiếu với tiêu chuẩn đề ra và bảo đảm dữ liệu đạt yêu cầu trước khi đưa vào sử dụng.',
-        fr: 'Contrôle de la qualité des données : vérification au regard des exigences fixées avant toute utilisation.',
+        en: 'Take on in-depth AI data work and own its quality control, reviewing data against the required standard and ensuring every dataset meets requirements before it is put to use.',
+        vi: 'Đảm nhận mảng dữ liệu AI chuyên sâu và chịu trách nhiệm kiểm soát chất lượng dữ liệu: rà soát, đối chiếu với tiêu chuẩn đề ra và bảo đảm mỗi bộ dữ liệu đều đạt chuẩn trước khi được đưa vào khai thác.',
+        fr: 'Prise en charge approfondie des données d’IA et responsabilité de leur contrôle qualité : vérification au regard des exigences fixées, afin que chaque jeu de données y réponde avant son exploitation.',
       },
       {
-        en: 'Supported the day-to-day management of a six-person team.',
-        vi: 'Hỗ trợ quản lý đội ngũ 6 thành viên trong công việc hằng ngày.',
-        fr: 'Appui à la gestion quotidienne d’une équipe de six personnes.',
+        en: 'Support the day-to-day management of a twelve-person team, helping keep its work on schedule and up to standard.',
+        vi: 'Hỗ trợ quản lý đội ngũ 12 thành viên trong công việc hằng ngày, góp phần giữ vững tiến độ và chất lượng công việc chung của nhóm.',
+        fr: 'Appui à la gestion quotidienne d’une équipe de douze personnes, en veillant au respect des délais et de la qualité du travail.',
       },
     ],
   },

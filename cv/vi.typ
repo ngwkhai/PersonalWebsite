@@ -13,7 +13,7 @@
 
 #section("Tóm tắt", after: "header")
 #paragraph[
-  Chuyên viên Ứng dụng AI tại VinSmart Future, phụ trách mảng dữ liệu AI và kiểm soát chất lượng dữ liệu; có kinh nghiệm nghiên cứu xử lý ngôn ngữ tự nhiên, tinh chỉnh mô hình ngôn ngữ lớn, cùng các sản phẩm AI tự xây dựng và triển khai trọn vẹn. Trong 3–5 năm tới, mục tiêu của tôi là đảm nhận vai trò dẫn dắt kỹ thuật hoặc quản lý dự án và đóng góp lâu dài cho sự phát triển của công ty.
+  Kỹ sư tập sự Ứng dụng AI tại VinSmart Future, phụ trách mảng dữ liệu AI và kiểm soát chất lượng dữ liệu; có kinh nghiệm nghiên cứu xử lý ngôn ngữ tự nhiên, tinh chỉnh mô hình ngôn ngữ lớn, cùng các sản phẩm AI tự xây dựng và triển khai trọn vẹn. Trong 3–5 năm tới, mục tiêu của tôi là đảm nhận vai trò dẫn dắt kỹ thuật hoặc quản lý dự án và đóng góp lâu dài cho sự phát triển của công ty.
 ]
 
 #section("Học vấn", after: "text")
@@ -32,16 +32,10 @@
   lead: gap.rule-first,
   roles: (
     (
-      title: "Chuyên viên Ứng dụng AI",
-      start: "11/2026",
-      end: now,
-      lines: ([Đảm nhận mảng *dữ liệu AI chuyên sâu* và chịu trách nhiệm *kiểm soát chất lượng dữ liệu*, bảo đảm dữ liệu đạt chuẩn; hỗ trợ quản lý *đội ngũ 12 thành viên*.],),
-    ),
-    (
       title: "Kỹ sư tập sự Ứng dụng AI",
       start: "09/2026",
-      end: "11/2026",
-      lines: ([Thực hiện *kiểm soát chất lượng dữ liệu*, rà soát và đối chiếu với tiêu chuẩn trước khi đưa vào sử dụng; hỗ trợ quản lý *đội ngũ 6 thành viên*.],),
+      end: now,
+      lines: ([Đảm nhận mảng *dữ liệu AI chuyên sâu* và chịu trách nhiệm *kiểm soát chất lượng dữ liệu*, rà soát và đối chiếu với tiêu chuẩn trước khi đưa vào sử dụng; hỗ trợ quản lý *đội ngũ 12 thành viên*.],),
     ),
     (
       title: "Thực tập sinh AI",
