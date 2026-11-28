@@ -16,6 +16,7 @@ import { guardAiRequest, recordSpend, matchLimit, redis } from '@/lib/rate-limit
 import { languageName, locales, type AppLocale } from '@/i18n/routing';
 import { profile } from '@/content/cv';
 import { scoreMatch } from '@/lib/ai/score';
+import { getSettings } from '@/lib/settings';
 import { logError, logMatchRun, requestContext, type MatchRunLog } from '@/lib/log';
 
 export const maxDuration = 60;
@@ -45,6 +46,11 @@ export async function POST(request: Request) {
   }
   if (process.env.NODE_ENV === 'production' && !redis) {
     return Response.json({ error: 'unconfigured' }, { status: 503 });
+  }
+
+  // Switched off from the admin: cached results stop too, so "off" means off.
+  if (!(await getSettings()).matchEnabled) {
+    return Response.json({ error: 'unconfigured', paused: true }, { status: 503 });
   }
 
   const parsed = body.safeParse(await request.json().catch(() => null));

@@ -12,6 +12,7 @@ import {
   redis,
 } from '@/lib/rate-limit';
 import { locales } from '@/i18n/routing';
+import { getSettings } from '@/lib/settings';
 import { logChatTurn, logError, requestContext, type ChatTurnLog } from '@/lib/log';
 
 export const maxDuration = 30;
@@ -36,6 +37,11 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV === 'production' && !redis) {
     console.error('[chat] Upstash is not configured; refusing to serve unmetered requests');
     return Response.json({ error: 'unconfigured' }, { status: 503 });
+  }
+
+  // Switched off from the admin. The dock already knows how to say so.
+  if (!(await getSettings()).chatEnabled) {
+    return Response.json({ error: 'unconfigured', paused: true }, { status: 503 });
   }
 
   const parsed = body.safeParse(await request.json().catch(() => null));

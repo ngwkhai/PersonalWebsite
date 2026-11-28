@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_rethrow } from 'next/navigation';
 import { redis } from '@/lib/rate-limit';
 import type { Unseen } from './queries';
 
@@ -21,7 +22,8 @@ export async function getSeen(): Promise<Record<Section, number>> {
       inbox: Number(stored.inbox ?? 0),
       system: Number(stored.system ?? 0),
     };
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return empty;
   }
 }

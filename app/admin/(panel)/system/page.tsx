@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { after } from 'next/server';
+import { after, connection } from 'next/server';
 import { healthChecks, type Check } from '@/lib/admin/health';
 import { recentAudit, recentErrors } from '@/lib/admin/queries';
 import { markSeen } from '@/lib/admin/seen';
@@ -20,9 +20,16 @@ const AUDIT: Record<string, string> = {
   logout: 'Đăng xuất',
   login_failed: 'Đăng nhập thất bại',
   login_rate_limited: 'Bị chặn vì thử quá nhiều',
+  setting_changed: 'Đổi cài đặt',
+  match_cache_cleared: 'Xóa cache phân tích JD',
+  snapshot_taken: 'Chụp số liệu thủ công',
+  digest_test: 'Gửi thử email tóm tắt',
+  data_exported: 'Tải dữ liệu về máy',
 };
 
 export default async function SystemPage() {
+  // Request-time data only: never attempt this page at build time.
+  await connection();
   const [checks, errors, audit] = await Promise.all([
     healthChecks(),
     recentErrors(20),
@@ -85,7 +92,7 @@ export default async function SystemPage() {
         </Card>
       </Section>
 
-      <Section title="Nhật ký đăng nhập">
+      <Section title="Nhật ký thao tác">
         <Card>
           {audit.length === 0 ? (
             <p className="text-ink-3 px-4 py-6 text-sm">Chưa có.</p>
@@ -95,7 +102,8 @@ export default async function SystemPage() {
                 <li key={entry.id} className="flex justify-between px-4 py-2.5">
                   <span
                     className={cn(
-                      entry.action.startsWith('login_') && 'text-red-700 dark:text-red-400',
+                      entry.action === 'login_failed' ||
+                        (entry.action === 'login_rate_limited' && 'text-red-700 dark:text-red-400'),
                     )}
                   >
                     {AUDIT[entry.action] ?? entry.action}

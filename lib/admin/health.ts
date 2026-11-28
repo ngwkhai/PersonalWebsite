@@ -1,5 +1,6 @@
 import 'server-only';
 import { sql } from 'drizzle-orm';
+import { unstable_rethrow } from 'next/navigation';
 import { db } from '@/lib/db';
 import { redis } from '@/lib/rate-limit';
 
@@ -24,6 +25,7 @@ async function databaseCheck(): Promise<Check> {
       ? { ...base, state: 'ok', note: 'Đã kết nối, bảng đã tạo.' }
       : { ...base, state: 'error', note: 'Đã kết nối nhưng chưa migrate. Chạy pnpm db:migrate.' };
   } catch (error) {
+    unstable_rethrow(error);
     return {
       ...base,
       state: 'error',
@@ -44,6 +46,7 @@ async function redisCheck(): Promise<Check> {
     await redis.ping();
     return { ...base, state: 'ok', note: 'Rate limit và ngân sách AI đang hoạt động.' };
   } catch (error) {
+    unstable_rethrow(error);
     return {
       ...base,
       state: 'error',

@@ -399,3 +399,60 @@ export async function recentAudit(limit = 15) {
     select id::text, action, created_at as "createdAt" from audit_log order by created_at desc limit ${limit}
   `);
 }
+
+/* ── Insights ──────────────────────────────────────────────────────────── */
+
+export type QuestionRow = {
+  sessionId: string;
+  question: string;
+  answer: string | null;
+  locale: string;
+  createdAt: string;
+};
+
+/** Questions the agent answered without retrieving anything: the content gaps. */
+export async function unsourcedQuestions(since: string, until: string, limit = 20) {
+  return rows<QuestionRow>(sql`
+    select t.session_id as "sessionId", t.question, left(t.answer, 280) as answer, s.locale,
+      t.created_at as "createdAt"
+    from chat_turns t join chat_sessions s on s.id = t.session_id
+    where t.status = 'ok' and coalesce(jsonb_array_length(t.sources), 0) = 0
+      and ${window(sql`t.created_at`, since, until)}
+    order by t.created_at desc limit ${limit}
+  `);
+}
+
+/** Answers a visitor marked 👎, with the question that drew them. */
+export async function dislikedAnswers(since: string, until: string, limit = 20) {
+  return rows<QuestionRow>(sql`
+    select t.session_id as "sessionId", t.question, left(t.answer, 280) as answer, s.locale,
+      f.created_at as "createdAt"
+    from feedback f
+    join chat_turns t on t.session_id = f.session_id and t.message_id = f.message_id
+    join chat_sessions s on s.id = t.session_id
+    where f.rating = -1 and ${window(sql`f.created_at`, since, until)}
+    order by f.created_at desc limit ${limit}
+  `);
+}
+
+/** What visitors ask most, by exact wording once case and spacing are ignored. */
+export async function repeatedQuestions(since: string, until: string, limit = 15) {
+  return rows<{ question: string; times: number }>(sql`
+    select min(question) as question, count(*)::int as times
+    from chat_turns
+    where question <> '' and ${window(sql`created_at`, since, until)}
+    group by lower(regexp_replace(trim(question), '\\s+', ' ', 'g'))
+    having count(*) > 1
+    order by times desc, question limit ${limit}
+  `);
+}
+
+export async function feedbackSplit(since: string, until: string) {
+  const [row] = await rows<{ up: number; down: number; answered: number }>(sql`
+    select
+      (select count(*) from feedback where rating = 1 and ${window(sql`created_at`, since, until)})::int as up,
+      (select count(*) from feedback where rating = -1 and ${window(sql`created_at`, since, until)})::int as down,
+      (select count(*) from chat_turns where status = 'ok' and ${window(sql`created_at`, since, until)})::int as answered
+  `);
+  return row ?? { up: 0, down: 0, answered: 0 };
+}

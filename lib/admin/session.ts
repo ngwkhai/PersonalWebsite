@@ -9,7 +9,11 @@ const cookieOptions = {
   httpOnly: true,
   // Plain http on localhost would otherwise drop the cookie in some browsers.
   secure: process.env.NODE_ENV === 'production',
-  sameSite: 'strict' as const,
+  // Lax, not Strict: Strict drops the cookie on any navigation that starts on
+  // another site, so the link in the daily digest email would always land on
+  // the sign-in page. Lax still withholds it from cross-site POSTs, and server
+  // actions check the Origin header on top of that.
+  sameSite: 'lax' as const,
   // Sent to admin pages only, never with a visitor-facing request.
   path: '/admin',
 };

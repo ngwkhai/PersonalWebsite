@@ -78,21 +78,43 @@ export function clientKey(headers: Headers): string {
  */
 const DAILY_BUDGET_USD = Number(process.env.AI_DAILY_BUDGET_USD ?? '2');
 
+/** Where the admin's runtime settings live (see lib/settings.ts). */
+export const SETTINGS_KEY = 'admin:settings';
+
+/**
+ * The ceiling in force today: the admin's override when one is set, else the
+ * environment's. Read per request so a change in the admin applies at once,
+ * without a redeploy.
+ */
+async function dailyBudget(): Promise<number> {
+  if (!redis) return DAILY_BUDGET_USD;
+  const override = Number(
+    await redis.hget<number | string>(SETTINGS_KEY, 'budgetUsd').catch(() => null),
+  );
+  return Number.isFinite(override) && override > 0 ? override : DAILY_BUDGET_USD;
+}
+
 function todayKey() {
   return `spend:${new Date().toISOString().slice(0, 10)}`;
 }
 
 export async function budgetRemaining(): Promise<boolean> {
   if (!redis) return true;
-  const spent = Number((await redis.get<number>(todayKey())) ?? 0);
-  return spent < DAILY_BUDGET_USD;
+  const [spent, budget] = await Promise.all([
+    redis.get<number>(todayKey()).then((value) => Number(value ?? 0)),
+    dailyBudget(),
+  ]);
+  return spent < budget;
 }
 
 /** Today's estimated spend and the ceiling it counts against, for the admin. */
 export async function spendToday(): Promise<{ spent: number; budget: number } | null> {
   if (!redis) return null;
-  const spent = Number((await redis.get<number>(todayKey())) ?? 0);
-  return { spent, budget: DAILY_BUDGET_USD };
+  const [spent, budget] = await Promise.all([
+    redis.get<number>(todayKey()).then((value) => Number(value ?? 0)),
+    dailyBudget(),
+  ]);
+  return { spent, budget };
 }
 
 export async function recordSpend(usd: number): Promise<void> {

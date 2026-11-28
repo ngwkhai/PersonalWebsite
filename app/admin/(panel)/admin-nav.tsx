@@ -16,9 +16,10 @@ const ITEMS: { href: string; label: string; ready: boolean; badge?: keyof Unseen
   { href: '/admin/matches', label: 'Phân tích JD', ready: true, badge: 'matches' },
   { href: '/admin/inbox', label: 'Hộp thư', ready: true, badge: 'inbox' },
   { href: '/admin/events', label: 'Hành vi', ready: true },
+  { href: '/admin/insights', label: 'Insights', ready: true },
+  { href: '/admin/export', label: 'Tải dữ liệu', ready: true },
+  { href: '/admin/settings', label: 'Cài đặt', ready: true },
   { href: '/admin/system', label: 'Hệ thống', ready: true, badge: 'system' },
-  { href: '/admin/export', label: 'Tải dữ liệu', ready: false },
-  { href: '/admin/settings', label: 'Cài đặt', ready: false },
 ];
 
 export function AdminNav({ unseen }: { unseen: Unseen }) {

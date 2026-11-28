@@ -63,6 +63,9 @@ test.describe('signing in', () => {
       ['/admin/inbox', 'Hộp thư'],
       ['/admin/events', 'Hành vi'],
       ['/admin/system', 'Hệ thống'],
+      ['/admin/insights', 'Insights'],
+      ['/admin/export', 'Tải dữ liệu'],
+      ['/admin/settings', 'Cài đặt'],
       ['/admin?range=30', 'Tổng quan'],
     ] as const) {
       const response = await page.goto(path);
@@ -71,7 +74,7 @@ test.describe('signing in', () => {
     }
 
     const cookie = (await context.cookies()).find((c) => c.name === 'admin_session');
-    expect(cookie).toMatchObject({ httpOnly: true, sameSite: 'Strict', path: '/admin' });
+    expect(cookie).toMatchObject({ httpOnly: true, sameSite: 'Lax', path: '/admin' });
 
     await page.getByRole('button', { name: 'Đăng xuất' }).filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/admin\/login$/);

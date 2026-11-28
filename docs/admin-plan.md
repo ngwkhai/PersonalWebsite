@@ -1,6 +1,6 @@
 # Kế hoạch trang quản trị (`/admin`)
 
-Trạng thái: **Giai đoạn 0–3 đã xong** trên branch `feat/admin`. Các giai đoạn sau làm theo thứ tự dưới đây.
+Trạng thái: **Giai đoạn 0–4 đã xong** và đã lên production. Giai đoạn 5 là tùy chọn.
 
 ## Quyết định đã chốt
 
@@ -67,7 +67,7 @@ Nguyên tắc: việc ghi log **không bao giờ làm chậm hay làm hỏng req
 - Đã làm thêm: trang **Hệ thống** (trạng thái dịch vụ, lỗi gần đây, nhật ký đăng nhập), và mục "Yêu cầu hay bị thiếu" (30 ngày) trên trang Phân tích JD.
 - Ghi chú: lượt xem trang Vercel tính theo ngày UTC. Hobby chỉ giữ 1 tháng, nên ở chế độ 30 ngày không có số "so với kỳ trước" cho lượt truy cập.
 
-### Giai đoạn 4: Cron, tải dữ liệu, điều khiển
+### ✅ Giai đoạn 4: Cron, tải dữ liệu, điều khiển
 - `/api/cron/daily` (yêu cầu `Authorization: Bearer $CRON_SECRET`), cấu hình trong `vercel.json` `crons`, chạy 1 lần/ngày:
   1. Lấy số liệu Vercel Analytics của hôm qua: tổng lượt, theo trang, referrer, quốc gia, thiết bị.
   2. Đếm số dòng log của hôm qua theo từng bảng, cộng chi phí AI.
@@ -76,7 +76,10 @@ Nguyên tắc: việc ghi log **không bao giờ làm chậm hay làm hỏng req
   5. Nếu đã bật trong Cài đặt và có gì mới: gửi một email tóm tắt qua Resend.
 - Tải dữ liệu: chọn khoảng ngày, tải **một file** (JSON hoặc ZIP chứa các file CSV) gồm snapshots cùng dữ liệu thô của chats, matches, events và contact.
 - Cài đặt: công tắc tắt/mở chat và match (cờ trong Redis, có hiệu lực ngay), ngân sách AI theo ngày, xóa cache match, bật/tắt email tóm tắt, xem nhật ký thao tác.
-- Insights: các câu hỏi không tìm được nguồn hoặc bị 👎, các yêu cầu JD hay bị đánh "none". Đây là gợi ý nên viết thêm nội dung gì.
+- Insights: các câu hỏi không tìm được nguồn hoặc bị 👎, các câu hỏi lặp lại, các yêu cầu JD hay bị đánh "none". Đây là gợi ý nên viết thêm nội dung gì.
+- Cài đặt nằm trong Redis hash `admin:settings` (`lib/settings.ts`). Local và production **dùng chung** Redis, nên đổi cài đặt ở máy cũng đổi trên site thật.
+- Trang Cài đặt có thêm: gửi thử email tóm tắt, chụp số liệu hôm qua ngay. Mọi thao tác đều ghi vào `audit_log` và hiện ở trang Hệ thống.
+- Cookie phiên dùng `SameSite=Lax` (không phải Strict) để link `/admin` trong email tóm tắt không bắt đăng nhập lại.
 
 ### Giai đoạn 5 (tùy chọn)
 2FA bằng TOTP. Nút tạo bản nháp bài viết (GitHub Action → PR với `draft: true`). Biến hội thoại lỗi thành ca kiểm thử agent.
