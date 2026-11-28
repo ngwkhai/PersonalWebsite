@@ -206,7 +206,7 @@ export const experience: readonly Institution[] = [
     kind: 'research',
     role: { en: 'Member', vi: 'Thành viên', fr: 'Membre' },
     start: '2025-06',
-    end: null,
+    end: '2025-12',
     logo: '/img/nlp-lab-logo.avif',
     detail: [
       {
