@@ -80,7 +80,11 @@
     "unconfigured": "Trợ lý hiện chưa được bật. Mọi thứ nó định nói đều đã nằm trong các case study.",
     "expand": "Mở rộng",
     "collapse": "Thu gọn",
-    "placeholderShort": "Hỏi về công việc này…"
+    "placeholderShort": "Hỏi về công việc này…",
+    "privacy": "Cuộc trò chuyện được lưu 90 ngày để cải thiện trang này. Không lưu địa chỉ IP.",
+    "helpful": "Hữu ích",
+    "notHelpful": "Chưa hữu ích",
+    "thanks": "Cảm ơn góp ý của bạn"
   },
   "match": {
     "title": "Đối chiếu mô tả công việc",
@@ -97,7 +101,8 @@
     "copy": "Sao chép dạng Markdown",
     "copied": "Đã sao chép",
     "empty": "Chưa phân tích gì.",
-    "tooShort": "Nội dung quá ngắn để phân tích. Hãy dán đầy đủ mô tả."
+    "tooShort": "Nội dung quá ngắn để phân tích. Hãy dán đầy đủ mô tả.",
+    "privacy": "Mô tả công việc bạn dán được lưu 90 ngày để cải thiện trang này. Không lưu địa chỉ IP."
   },
   "contact": {
     "name": "Tên của bạn",

@@ -6,5 +6,6 @@
   "functions": {
     "app/api/chat/route.ts": { "maxDuration": 30 },
     "app/api/match/route.ts": { "maxDuration": 60 }
-  }
+  },
+  "crons": [{ "path": "/api/cron/daily", "schedule": "0 19 * * *" }]
 }

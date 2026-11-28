@@ -79,6 +79,7 @@ export function MatchForm() {
           {tooShort && <p className="label !normal-case">{t('tooShort')}</p>}
           <span className="label ml-auto tabular-nums">{jd.length} / 12000</span>
         </div>
+        <p className="text-ink-3 mt-3 text-[0.75rem] leading-relaxed">{t('privacy')}</p>
       </form>
 
       {(error || incomplete) && (

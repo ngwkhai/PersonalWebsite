@@ -1,4 +1,5 @@
-import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from 'ai';
+import { after } from 'next/server';
+import { convertToModelMessages, generateId, stepCountIs, streamText, type UIMessage } from 'ai';
 import { z } from 'zod';
 import { openai, MODELS, estimateCost } from '@/lib/ai/models';
 import { systemPrompt } from '@/lib/ai/prompt';
@@ -11,6 +12,7 @@ import {
   redis,
 } from '@/lib/rate-limit';
 import { locales } from '@/i18n/routing';
+import { logChatTurn, logError, requestContext, type ChatTurnLog } from '@/lib/log';
 
 export const maxDuration = 30;
 
@@ -18,6 +20,8 @@ const MAX_MESSAGES = 24;
 const MAX_CHARS = 2000;
 
 const body = z.object({
+  /** The chat id useChat sends; it groups turns into one conversation in the admin. */
+  id: z.string().min(1).max(100).optional(),
   messages: z.array(z.unknown()).max(MAX_MESSAGES),
   locale: z.enum(locales).default('en'),
 });
@@ -39,6 +43,39 @@ export async function POST(request: Request) {
 
   const messages = parsed.data.messages as UIMessage[];
   const locale = parsed.data.locale;
+  const sessionId = parsed.data.id;
+
+  const started = Date.now();
+  const context = requestContext(request.headers);
+  const last = messages.at(-1);
+  // After a client-side tool runs, the client sends the thread back with the
+  // assistant message last, to let the agent finish the same answer.
+  const continuation = last?.role === 'assistant';
+  const question =
+    [...messages]
+      .reverse()
+      .find((message) => message.role === 'user')
+      ?.parts.filter((part) => part.type === 'text')
+      .map((part) => part.text)
+      .join('') ?? '';
+  // The id the answer will carry in the browser, which is what a 👍/👎 on it
+  // refers back to. A continuation keeps the id of the message it continues.
+  const responseId = continuation && last ? last.id : generateId();
+
+  const log = (entry: Partial<ChatTurnLog> & Pick<ChatTurnLog, 'status'>) => {
+    if (!sessionId) return;
+    after(() =>
+      logChatTurn({
+        sessionId,
+        messageId: responseId,
+        locale,
+        context,
+        question,
+        continuation,
+        ...entry,
+      }),
+    );
+  };
 
   // Cap input length before anything is billed.
   const characters = messages.reduce(
@@ -48,15 +85,38 @@ export async function POST(request: Request) {
     0,
   );
   if (characters > MAX_CHARS * MAX_MESSAGES) {
+    log({ status: 'too_long' });
     return Response.json({ error: 'too_long' }, { status: 413 });
   }
 
   const guard = await guardAiRequest(request.headers, [chatBurstLimit, chatDailyLimit]);
   if (!guard.ok) {
+    log({ status: guard.reason });
     return Response.json({ error: guard.reason }, { status: 429 });
   }
 
   const modelMessages = await convertToModelMessages(messages);
+
+  // Registered now, while the request is in scope, and fed when the stream
+  // settles. The timeout covers a stream that never reports either way.
+  let settle: (entry: Partial<ChatTurnLog> & Pick<ChatTurnLog, 'status'>) => void = () => {};
+  const settled = new Promise<Partial<ChatTurnLog> & Pick<ChatTurnLog, 'status'>>((resolve) => {
+    settle = resolve;
+    setTimeout(() => resolve({ status: 'error', answer: null }), maxDuration * 1000);
+  });
+  if (sessionId) {
+    after(async () =>
+      logChatTurn({
+        sessionId,
+        messageId: responseId,
+        locale,
+        context,
+        question,
+        continuation,
+        ...(await settled),
+      }),
+    );
+  }
 
   const result = streamText({
     model: openai(MODELS.chat),
@@ -70,13 +130,44 @@ export async function POST(request: Request) {
     // temperature is deliberately absent: the GPT-5.6 models are reasoning
     // models and the SDK warns that they ignore it. Setting it implied a
     // control over output variance that does not exist.
-    onFinish: async ({ usage }) => {
-      await recordSpend(estimateCost(MODELS.chat, usage));
+    onFinish: async ({ usage, text, toolCalls, toolResults }) => {
+      const cost = estimateCost(MODELS.chat, usage);
+      await recordSpend(cost);
+      settle({
+        status: 'ok',
+        answer: text,
+        tools: toolCalls.map((call) => ({ name: call.toolName, input: call.input })),
+        sources: toolResults.flatMap((result) =>
+          result.toolName === 'searchKnowledge'
+            ? (
+                (result.output as { passages?: { url: string; title?: string }[] }).passages ?? []
+              ).map(({ url, title }) => ({ url, title }))
+            : [],
+        ),
+        model: MODELS.chat,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        cachedTokens: usage.inputTokenDetails?.cacheReadTokens,
+        costUsd: cost,
+        latencyMs: Date.now() - started,
+      });
     },
     onError: ({ error }) => {
       console.error('[chat] stream failed', error);
+      settle({ status: 'error', latencyMs: Date.now() - started });
+      after(() => logError('chat', error));
+    },
+    onAbort: () => {
+      settle({
+        status: 'error',
+        answer: '(khách dừng câu trả lời)',
+        latencyMs: Date.now() - started,
+      });
     },
   });
 
-  return result.toUIMessageStreamResponse();
+  return result.toUIMessageStreamResponse({
+    originalMessages: messages,
+    generateMessageId: () => responseId,
+  });
 }

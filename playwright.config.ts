@@ -56,5 +56,15 @@ export default defineConfig({
     timeout: 240_000,
     stdout: 'ignore',
     stderr: 'pipe',
+    // The suite opens the chat, visits case studies and signs in to the admin,
+    // all of which are logged. An empty DATABASE_URL (Next never overrides a
+    // variable that is already set) keeps those out of the real activity log;
+    // point E2E_DATABASE_URL at a scratch branch to exercise logging itself.
+    env: {
+      ...(Object.fromEntries(
+        Object.entries(process.env).filter(([, value]) => value !== undefined),
+      ) as Record<string, string>),
+      DATABASE_URL: process.env.E2E_DATABASE_URL ?? '',
+    },
   },
 });

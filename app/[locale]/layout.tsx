@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Fraunces, Be_Vietnam_Pro, IBM_Plex_Mono } from 'next/font/google';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/site';
 import { localeAlternates } from '@/lib/metadata';
@@ -17,28 +16,10 @@ import { ChatDock } from '@/components/chat/chat-dock';
 import { ChatFab } from '@/components/chat/chat-fab';
 import { getProjects } from '@/lib/content';
 import { JsonLd } from '@/components/json-ld';
+import { fontVariables } from '@/lib/fonts';
+import { Analytics } from '@vercel/analytics/next';
+import { ActivityTracker } from '@/components/activity-tracker';
 import '../globals.css';
-
-const display = Fraunces({
-  subsets: ['latin', 'latin-ext', 'vietnamese'],
-  variable: '--font-fraunces',
-  axes: ['SOFT', 'WONK', 'opsz'],
-  display: 'swap',
-});
-
-const sans = Be_Vietnam_Pro({
-  subsets: ['latin', 'latin-ext', 'vietnamese'],
-  variable: '--font-be-vietnam-pro',
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ['latin', 'latin-ext', 'vietnamese'],
-  variable: '--font-plex-mono',
-  weight: ['400', '500', '600'],
-  display: 'swap',
-});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -114,11 +95,7 @@ export default async function LocaleLayout({
   }));
 
   return (
-    <html
-      lang={locale}
-      suppressHydrationWarning
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
-    >
+    <html lang={locale} suppressHydrationWarning className={fontVariables}>
       <head>
         <ThemeScript />
       </head>
@@ -142,6 +119,8 @@ export default async function LocaleLayout({
           <ChatDock projects={projects} />
           <ChatFab />
           <JsonLd locale={locale as AppLocale} />
+          <ActivityTracker />
+          <Analytics />
         </NextIntlClientProvider>
       </body>
     </html>

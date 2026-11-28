@@ -80,7 +80,11 @@
     "unconfigured": "L’assistant n’est pas configuré actuellement.",
     "expand": "Agrandir",
     "collapse": "Réduire",
-    "placeholderShort": "Poser une question sur ces travaux…"
+    "placeholderShort": "Poser une question sur ces travaux…",
+    "privacy": "Les conversations sont conservées 90 jours pour améliorer ce portfolio. Aucune adresse IP n’est enregistrée.",
+    "helpful": "Utile",
+    "notHelpful": "Pas utile",
+    "thanks": "Merci pour votre retour"
   },
   "match": {
     "title": "Analyse d’offre d’emploi",
@@ -97,7 +101,8 @@
     "copy": "Copier en Markdown",
     "copied": "Copié",
     "empty": "Aucune analyse effectuée pour l’instant.",
-    "tooShort": "Texte trop court. Veuillez coller l’offre complète."
+    "tooShort": "Texte trop court. Veuillez coller l’offre complète.",
+    "privacy": "Les offres collées sont conservées 90 jours pour améliorer ce portfolio. Aucune adresse IP n’est enregistrée."
   },
   "contact": {
     "name": "Votre nom",

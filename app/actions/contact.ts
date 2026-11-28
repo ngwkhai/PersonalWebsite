@@ -1,9 +1,11 @@
 'use server';
 
+import { after } from 'next/server';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 import { Resend } from 'resend';
 import { contactLimit, clientKey } from '@/lib/rate-limit';
+import { logContact, logError, requestContext } from '@/lib/log';
 
 export type ContactState =
   | { status: 'idle' }
@@ -44,14 +46,20 @@ export async function sendMessage(
     if (!success) return { status: 'error', field: 'form' };
   }
 
+  const { name, email, message } = parsed.data;
+  const context = requestContext(requestHeaders);
+  // Kept whether or not the email goes out: a message Resend dropped is still
+  // in the admin inbox, and the `delivered` flag says it never arrived.
+  const keep = (delivered: boolean) =>
+    after(() => logContact({ name, email, message, context, delivered }));
+
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_EMAIL;
   if (!apiKey || !to) {
     console.error('[contact] RESEND_API_KEY or CONTACT_EMAIL is not configured');
+    keep(false);
     return { status: 'error', field: 'form' };
   }
-
-  const { name, email, message } = parsed.data;
 
   try {
     const { error } = await new Resend(apiKey).emails.send({
@@ -64,8 +72,12 @@ export async function sendMessage(
     if (error) throw new Error(error.message);
   } catch (cause) {
     console.error('[contact] send failed', cause);
+    keep(false);
+    after(() => logError('contact', cause));
     return { status: 'error', field: 'form' };
   }
+
+  keep(true);
 
   return { status: 'sent' };
 }

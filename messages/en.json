@@ -80,7 +80,11 @@
     "unconfigured": "The assistant is not switched on right now. Everything it would tell you is in the case studies.",
     "expand": "Expand",
     "collapse": "Collapse",
-    "placeholderShort": "Ask about this work…"
+    "placeholderShort": "Ask about this work…",
+    "privacy": "Conversations are kept for 90 days to improve this portfolio. No IP address is stored.",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "thanks": "Thanks for the feedback"
   },
   "match": {
     "title": "Job description matcher",
@@ -97,7 +101,8 @@
     "copy": "Copy as Markdown",
     "copied": "Copied",
     "empty": "Nothing analysed yet.",
-    "tooShort": "That is too short to analyse. Paste the full description."
+    "tooShort": "That is too short to analyse. Paste the full description.",
+    "privacy": "Pasted postings are kept for 90 days to improve this portfolio. No IP address is stored."
   },
   "contact": {
     "name": "Your name",

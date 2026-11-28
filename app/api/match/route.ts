@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { streamObject } from 'ai';
 import { z } from 'zod';
 import { openai, MODELS, estimateCost } from '@/lib/ai/models';
@@ -14,6 +15,8 @@ import {
 import { guardAiRequest, recordSpend, matchLimit, redis } from '@/lib/rate-limit';
 import { languageName, locales, type AppLocale } from '@/i18n/routing';
 import { profile } from '@/content/cv';
+import { scoreMatch } from '@/lib/ai/score';
+import { logError, logMatchRun, requestContext, type MatchRunLog } from '@/lib/log';
 
 export const maxDuration = 60;
 
@@ -48,24 +51,47 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: 'bad_request' }, { status: 400 });
 
   const { jd, locale } = parsed.data;
+  const started = Date.now();
+  const context = requestContext(request.headers);
 
   // Read the cache before the rate limiter. A hit costs one Redis GET and no
   // model call, so charging it against a visitor's five-an-hour would meter
   // them for re-reading their own result.
   const key = await matchCacheKey(jd, locale);
+  const log = (entry: Omit<MatchRunLog, 'locale' | 'context' | 'jd' | 'jdHash'>) =>
+    after(() =>
+      logMatchRun({
+        locale,
+        context,
+        jd,
+        jdHash: key,
+        latencyMs: Date.now() - started,
+        ...entry,
+      }),
+    );
   if (redis) {
     // @upstash/redis deserialises JSON on the way out, so what went in as a
     // string can come back as an object.
     const cached = await redis.get(key).catch(() => null);
     if (cached) {
-      const response = json(typeof cached === 'string' ? JSON.parse(cached) : cached);
+      const value = typeof cached === 'string' ? JSON.parse(cached) : cached;
+      log({
+        cacheHit: true,
+        result: value,
+        score: scoreMatch((value as { requirements?: unknown[] }).requirements),
+        status: 'ok',
+      });
+      const response = json(value);
       response.headers.set('x-match-cache', 'hit');
       return response;
     }
   }
 
   const guard = await guardAiRequest(request.headers, [matchLimit]);
-  if (!guard.ok) return Response.json({ error: guard.reason }, { status: 429 });
+  if (!guard.ok) {
+    log({ cacheHit: false, status: guard.reason });
+    return Response.json({ error: guard.reason }, { status: 429 });
+  }
 
   // Stage one, on the cheap model: what does this posting actually ask for?
   const extracted = await extractRequirements(jd, locale);
@@ -85,6 +111,12 @@ export async function POST(request: Request) {
   if (urls.length === 0) {
     // Nothing in the corpus speaks to this posting. Say so for free rather than
     // paying the frontier model to discover it.
+    log({
+      cacheHit: false,
+      requirements: extracted?.requirements ?? null,
+      costUsd: extracted?.cost ?? 0,
+      status: 'no_evidence',
+    });
     return json({
       verdict: NO_EVIDENCE[locale],
       requirements: [],
@@ -95,6 +127,26 @@ export async function POST(request: Request) {
   const requirementList = extracted
     ? extracted.requirements.requirements.map((item) => `- [${item.kind}] ${item.text}`).join('\n')
     : null;
+
+  // Registered while the request is in scope, fed when the stream settles.
+  let settle: (entry: Omit<MatchRunLog, 'locale' | 'context' | 'jd' | 'jdHash'>) => void = () => {};
+  const settled = new Promise<Omit<MatchRunLog, 'locale' | 'context' | 'jd' | 'jdHash'>>(
+    (resolve) => {
+      settle = resolve;
+      setTimeout(() => resolve({ cacheHit: false, status: 'error' }), maxDuration * 1000);
+    },
+  );
+  after(async () => {
+    const entry = await settled;
+    await logMatchRun({
+      locale,
+      context,
+      jd,
+      jdHash: key,
+      latencyMs: Date.now() - started,
+      ...entry,
+    });
+  });
 
   const result = streamObject({
     model: openai(MODELS.analysis),
@@ -138,7 +190,17 @@ ${jd}
     // models and the SDK warns that they ignore it. Setting it implied a
     // control over output variance that does not exist.
     onFinish: async ({ usage, object, error }) => {
-      await recordSpend(estimateCost(MODELS.analysis, usage) + (extracted?.cost ?? 0));
+      const cost = estimateCost(MODELS.analysis, usage) + (extracted?.cost ?? 0);
+      await recordSpend(cost);
+      settle({
+        cacheHit: false,
+        requirements: extracted?.requirements ?? null,
+        result: object ?? null,
+        score: object ? scoreMatch(object.requirements) : null,
+        costUsd: cost,
+        status: error || !object ? 'error' : 'ok',
+      });
+      if (error) after(() => logError('match', error));
 
       // `object` is undefined when the stream ended without a valid object.
       // Caching that would replay a broken analysis for a week.
@@ -170,6 +232,8 @@ ${jd}
         controller.close();
       } catch (error) {
         console.error('[match] stream failed', error);
+        settle({ cacheHit: false, costUsd: extracted?.cost ?? 0, status: 'error' });
+        after(() => logError('match', error));
         controller.error(error);
       }
     },

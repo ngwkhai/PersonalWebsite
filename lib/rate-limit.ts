@@ -33,6 +33,12 @@ export const chatDailyLimit = limiter(40, '24 h', 'rl:chat:day');
 /** JD analysis is the expensive path, so it is metered far harder. */
 export const matchLimit = limiter(5, '1 h', 'rl:match');
 export const contactLimit = limiter(3, '1 h', 'rl:contact');
+/** Activity beacons and answer ratings: cheap, but still not a free write. */
+export const trackLimit = limiter(120, '10 m', 'rl:track');
+export const feedbackLimit = limiter(30, '10 m', 'rl:feedback');
+/** Admin sign-in: per address, and a ceiling across all of them together. */
+export const adminLoginLimit = limiter(5, '15 m', 'rl:admin:login');
+export const adminLoginGlobalLimit = limiter(30, '1 h', 'rl:admin:login:all');
 
 export type LimitOutcome = { ok: true } | { ok: false; reason: 'rate' | 'budget' };
 
@@ -80,6 +86,13 @@ export async function budgetRemaining(): Promise<boolean> {
   if (!redis) return true;
   const spent = Number((await redis.get<number>(todayKey())) ?? 0);
   return spent < DAILY_BUDGET_USD;
+}
+
+/** Today's estimated spend and the ceiling it counts against, for the admin. */
+export async function spendToday(): Promise<{ spent: number; budget: number } | null> {
+  if (!redis) return null;
+  const spent = Number((await redis.get<number>(todayKey())) ?? 0);
+  return { spent, budget: DAILY_BUDGET_USD };
 }
 
 export async function recordSpend(usd: number): Promise<void> {

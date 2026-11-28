@@ -6,11 +6,12 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ArrowUp, Square, X, Trash2 } from 'lucide-react';
+import { ArrowUp, Square, X, Trash2, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { CHAT_OPEN } from '@/lib/ui-events';
 import { cn } from '@/lib/utils';
 import { classifyChatError } from '@/lib/ai/errors';
+import { track } from '@/lib/track';
 import { ToolActivity } from './tool-activity';
 import { ProjectChip } from './project-chip';
 import type { ChatProject } from './types';
@@ -78,8 +79,19 @@ export function ChatDock({ projects }: { projects: readonly ChatProject[] }) {
   /** Whether the transcript is parked at its newest line. */
   const pinned = useRef(true);
   const field = useRef<HTMLTextAreaElement>(null);
+  /** The reader's 👍/👎 per answer, so the buttons show what they chose. */
+  const [ratings, setRatings] = useState<Record<string, 1 | -1>>({});
 
-  const { messages, sendMessage, status, stop, error, setMessages, addToolOutput } = useChat({
+  const {
+    id: chatId,
+    messages,
+    sendMessage,
+    status,
+    stop,
+    error,
+    setMessages,
+    addToolOutput,
+  } = useChat({
     transport: new DefaultChatTransport({ api: '/api/chat', body: { locale } }),
     // navigateTo has no server-side execute — the router only exists here.
     onToolCall: ({ toolCall }) => {
@@ -119,6 +131,18 @@ export function ChatDock({ projects }: { projects: readonly ChatProject[] }) {
 
   const busy = status === 'submitted' || status === 'streaming';
 
+  const rate = useCallback(
+    (messageId: string, rating: 1 | -1) => {
+      setRatings((current) => ({ ...current, [messageId]: rating }));
+      void fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sessionId: chatId, messageId, rating }),
+      }).catch(() => {});
+    },
+    [chatId],
+  );
+
   useEffect(() => {
     const query = window.matchMedia(SHEET_QUERY);
     const sync = () => setIsSheet(query.matches);
@@ -132,6 +156,7 @@ export function ChatDock({ projects }: { projects: readonly ChatProject[] }) {
       setOpen(true);
       setSnap('half');
       const prompt = (event as CustomEvent<{ prompt?: string }>).detail?.prompt;
+      track('chat_open', { seeded: Boolean(prompt) });
       if (prompt) setInput(prompt);
       // On a phone, focusing throws up the keyboard and buries the page under
       // sheet plus keyboard before the reader has asked for either. It waits
@@ -360,22 +385,29 @@ export function ChatDock({ projects }: { projects: readonly ChatProject[] }) {
           className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-6 max-md:py-4"
         >
           {messages.length === 0 && (
-            <ul className="space-y-2">
-              {suggestions.map((suggestion) => (
-                <li key={suggestion}>
-                  <button
-                    type="button"
-                    onClick={() => ask(suggestion)}
-                    className="border-rule text-ink-2 hover:border-ink-3 hover:text-ink w-full border px-3 py-2.5 text-left text-[0.86rem] transition-colors"
-                  >
-                    {suggestion}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="space-y-2">
+                {suggestions.map((suggestion) => (
+                  <li key={suggestion}>
+                    <button
+                      type="button"
+                      onClick={() => ask(suggestion)}
+                      className="border-rule text-ink-2 hover:border-ink-3 hover:text-ink w-full border px-3 py-2.5 text-left text-[0.86rem] transition-colors"
+                    >
+                      {suggestion}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {/* Said before the first question, not buried in a policy page. */}
+              <p className="text-ink-3 text-[0.75rem] leading-relaxed">{t('privacy')}</p>
+            </>
           )}
 
-          {messages.map((message) => {
+          {messages.map((message, position) => {
+            // Rated once the answer is whole: never the one still streaming.
+            const rateable =
+              message.role === 'assistant' && !(busy && position === messages.length - 1);
             const sources = new Set<string>();
             for (const part of message.parts) {
               if (part.type === 'tool-searchKnowledge' && part.state === 'output-available') {
@@ -447,6 +479,41 @@ export function ChatDock({ projects }: { projects: readonly ChatProject[] }) {
                             {url.replace(/^\/(en|vi)/, '') || '/'}
                           </a>
                         ))}
+                      </div>
+                    )}
+
+                    {rateable && (
+                      <div className="flex items-center gap-1 pt-1">
+                        {([1, -1] as const).map((rating) => {
+                          const Icon = rating === 1 ? ThumbsUp : ThumbsDown;
+                          const chosen = ratings[message.id] === rating;
+                          return (
+                            <button
+                              key={rating}
+                              type="button"
+                              onClick={() => rate(message.id, rating)}
+                              aria-pressed={chosen}
+                              aria-label={rating === 1 ? t('helpful') : t('notHelpful')}
+                              title={rating === 1 ? t('helpful') : t('notHelpful')}
+                              className={cn(
+                                '-m-1 p-1.5 transition-colors',
+                                chosen ? 'text-ink' : 'text-ink-3 hover:text-ink',
+                              )}
+                            >
+                              <Icon
+                                size={13}
+                                strokeWidth={1.75}
+                                fill={chosen ? 'currentColor' : 'none'}
+                                aria-hidden
+                              />
+                            </button>
+                          );
+                        })}
+                        {ratings[message.id] && (
+                          <span role="status" className="text-ink-3 ml-1.5 text-[0.72rem]">
+                            {t('thanks')}
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>
