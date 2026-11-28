@@ -1,30 +1,29 @@
 ---
 title: Detoura
-kicker: Nền tảng realtime
+kicker: Nền tảng cờ online
 summary: >-
-  Game cờ đối kháng hai người thời gian thực, xây dựng như một nền tảng: lõi luật tất định, bộ schema vừa kiểm tra, vừa tài liệu hoá và kiểm thử API, cùng service giải đấu riêng cho bot.
+  Nền tảng chơi cờ dân gian và cờ cổ điển thời gian thực: Detoura, cờ caro, cờ lợn, cờ tướng và cờ vua, chơi chung một máy hoặc online, kèm Sudoku. Lõi không gắn với trò nào, xếp hạng riêng từng trò và giải loại trực tiếp.
 year: 2026
 order: 3
 featured: true
 tags: [Realtime, TypeScript, Zod, WebSocket, PostgreSQL, Cloud Run]
 cover: /img/project-detoura.avif
-demo: https://detoura.ngwkhai.com
-live: true
-demoNote: >-
-  Hai người có thể chơi chung trên một máy, hoặc bạn mở phòng rồi gửi mã cho người khác.
-role: Làm một mình — kiến trúc, engine luật, giao thức, service giải đấu, thuật toán tìm kiếm, triển khai
-stack: [TypeScript, Zod, ws, React, Vite, PostgreSQL, Docker, Cloud Run, GitHub Actions]
+# Tạm chưa live: bản demo tắt cho tới khi Khai chỉnh sửa lại.
+# demo: https://detoura.ngwkhai.com
+live: false
+role: Làm một mình — kiến trúc, engine luật, giao thức, giải đấu, bot, triển khai
+stack: [TypeScript, Zod, ws, React, Vite, chess.js, PostgreSQL, Docker, Cloud Run, GitHub Actions]
 points:
   - >-
-    Thiết kế monorepo TypeScript gồm chín package xoay quanh một lõi luật tất định, không phụ thuộc thư viện nào. Nhờ vậy cùng một đoạn code chạy được trên trình duyệt, trên server và khi phát lại ván đấu.
+    Thiết kế lõi không gắn với trò nào: mỗi trò cờ là một package luật cắm vào qua một interface có kiểu duy nhất, chỉ phụ thuộc Zod, còn server coi ván đấu là dữ liệu đóng. Thêm trò mới không phải sửa server.
   - >-
-    Tách nền tảng khỏi từng game cụ thể: luật game cắm vào qua một interface có kiểu duy nhất, còn server coi mỗi ván đấu là dữ liệu đóng, không đọc vào bên trong.
+    Xây năm trò hai người trên lõi đó (Detoura, cờ caro, cờ lợn, cờ tướng, cờ vua) cùng một trò Sudoku độc lập. Cùng một đoạn code luật chạy trên trình duyệt, trên server và khi phát lại ván.
   - >-
-    Dùng chung một bộ schema Zod để kiểm tra mọi tin nhắn và sinh đặc tả OpenAPI lẫn WebSocket. Một bộ kiểm thử chống lệch hợp đồng chạy trực tiếp trên bản đang triển khai.
+    Thêm server WebSocket giữ quyền quyết định cuối cùng với đồng hồ do server quản lý, xếp hạng Elo và bảng xếp hạng riêng từng trò, cùng giải loại trực tiếp 6–10 người cho cả năm trò cờ.
   - >-
-    Xây dựng server WebSocket giữ quyền quyết định cuối cùng, có giới hạn tần suất và đồng hồ do server quản lý, thêm service giải đấu trên Postgres, và pipeline triển khai lên Cloud Run không lưu khoá.
+    Dùng chung một bộ schema Zod để kiểm tra mọi tin nhắn và sinh đặc tả API, chạy riêng một service giải đấu cho bot do sinh viên viết, và triển khai lên Cloud Run qua GitHub Actions.
 metrics:
-  - { label: Workspace, value: '9' }
-  - { label: Interface có hợp đồng, value: '5' }
-  - { label: Tin nhắn giao thức, value: '14' }
+  - { label: Trò chơi, value: '6' }
+  - { label: Workspace, value: '14' }
+  - { label: Trò có giải đấu, value: '5' }
 ---

@@ -1,30 +1,29 @@
 ---
 title: Detoura
-kicker: Realtime platform
+kicker: Online board-game platform
 summary: >-
-  A realtime two-player board game built as a platform. It has a deterministic rules core, one set of typed schemas that validates, documents and tests the API, and a separate tournament service for bots.
+  A realtime platform for Vietnamese folk and classic board games: Detoura, caro, cờ lợn, xiangqi and chess, played on one screen or online, plus Sudoku. A game-agnostic core, per-game ratings and knockout tournaments.
 year: 2026
 order: 3
 featured: true
 tags: [Realtime, TypeScript, Zod, WebSocket, PostgreSQL, Cloud Run]
 cover: /img/project-detoura.avif
-demo: https://detoura.ngwkhai.com
-live: true
-demoNote: >-
-  Play two players on one screen, or open a room and send its code to someone else.
-role: Solo — architecture, rules engine, protocol, tournament service, search algorithms, deployment
-stack: [TypeScript, Zod, ws, React, Vite, PostgreSQL, Docker, Cloud Run, GitHub Actions]
+# Not live for now: the demo is offline until Khai has reworked it.
+# demo: https://detoura.ngwkhai.com
+live: false
+role: Solo — architecture, rules engines, protocol, tournaments, bots, deployment
+stack: [TypeScript, Zod, ws, React, Vite, chess.js, PostgreSQL, Docker, Cloud Run, GitHub Actions]
 points:
   - >-
-    Designed a nine-package TypeScript monorepo around a deterministic rules core with no dependencies, so the same code runs in the browser, on the server and in replays.
+    Designed a game-agnostic core: each board game is a rules package behind one typed interface that depends only on Zod, and the server holds a match as opaque state, so a new game needs no server change.
   - >-
-    Made the platform game-agnostic: rules plug into one typed interface, and the server treats a match as opaque state.
+    Built five two-player games on it (Detoura, caro, cờ lợn, xiangqi and chess) plus a standalone Sudoku, with the same rules code running in the browser, on the server and in replays.
   - >-
-    Used one set of Zod schemas to validate every message and to generate the OpenAPI and WebSocket spec, with a contract-drift suite that runs against the live deployment.
+    Added an authoritative WebSocket server with a server-owned clock, per-game Elo ratings and leaderboards, and knockout tournaments for 6–10 players in any of the five board games.
   - >-
-    Built an authoritative WebSocket server with rate limiting and a server-owned clock, a Postgres tournament service, and a Cloud Run pipeline with no stored credentials.
+    Used one set of Zod schemas to validate every message and generate the API spec, ran a separate tournament service for student-written bots, and deployed to Cloud Run through GitHub Actions.
 metrics:
-  - { label: Workspace packages, value: '9' }
-  - { label: Interfaces under contract, value: '5' }
-  - { label: Protocol messages, value: '14' }
+  - { label: Games, value: '6' }
+  - { label: Workspace packages, value: '14' }
+  - { label: Games with tournaments, value: '5' }
 ---
