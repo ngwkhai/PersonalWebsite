@@ -11,7 +11,7 @@
 
 #section("Summary", after: "header")
 #paragraph[
-  AI Application Engineer at VinSmart Future, working on AI data and its quality control, with research experience in natural language processing and LLM fine-tuning, and AI products built and deployed end to end. Over the next 3–5 years, my objective is to take on technical leadership or project management roles and to make long-term contributions to the growth of the company.
+  Junior AI Application Engineer at VinSmart Future, working on AI data and its quality control, with research experience in natural language processing and LLM fine-tuning, and AI products built and deployed end to end. Over the next 3–5 years, my objective is to take on technical leadership or project management roles and to make long-term contributions to the growth of the company.
 ]
 
 #section("Education", after: "text")
@@ -30,16 +30,10 @@
   lead: gap.rule-first,
   roles: (
     (
-      title: "AI Application Engineer",
-      start: "Nov 2026",
-      end: "Present",
-      lines: ([Take on in-depth AI data work and own its *quality control*, ensuring every dataset meets the required standard; support the management of a *12-person team*.],),
-    ),
-    (
       title: "Junior AI Application Engineer",
       start: "Sep 2026",
-      end: "Nov 2026",
-      lines: ([Carried out *data quality control*, reviewing data against the required standard before use; supported the management of a *six-person team*.],),
+      end: "Present",
+      lines: ([Take on in-depth AI data work and own its *quality control*, reviewing data against the required standard before use; support the management of a *12-person team*.],),
     ),
     (
       title: "AI Intern",
